@@ -1,0 +1,29 @@
+#version 450
+// The means the safety check for extra pictures looks at (runtime/boot/flash_net.h), worked out on the graphics card (dreamcomp, 2026-12-29). First half: for each
+// column of the picture and each row of means, the weighted sum of the linear colours of the rows that belong to it. In the order the processor adds them up, and
+// without joining a product and a sum, so that the result is the same to the last bit.
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+layout(set = 0, binding = 0) uniform sampler2D picture;
+layout(std430, set = 0, binding = 1) readonly buffer Plan { uint plan[]; };  // 256 linear values; the rows' first, count, weights; the columns' first, count, weights
+layout(std430, set = 0, binding = 2) writeonly buffer Columns { float columns[]; };
+layout(push_constant) uniform Push { uint width, across, down, most_x, most_y; } pc;
+
+void main() {
+    const uint x = gl_GlobalInvocationID.x, row = gl_GlobalInvocationID.y;
+    if (x >= pc.width || row >= pc.down) return;
+    const uint first = plan[256u + row], count = plan[256u + pc.down + row], weights = 256u + 2u * pc.down + row * pc.most_y;
+    precise float r = 0.0, g = 0.0, b = 0.0;
+    for (uint k = 0u; k < count; ++k) {
+        const float part = uintBitsToFloat(plan[weights + k]);
+        if (part == 0.0) continue;
+        const uvec3 c = uvec3(texelFetch(picture, ivec2(int(x), int(first + k)), 0).rgb * 255.0 + 0.5);
+        precise const float pr = uintBitsToFloat(plan[c.r]) * part, pg = uintBitsToFloat(plan[c.g]) * part, pb = uintBitsToFloat(plan[c.b]) * part;
+        r = r + pr;
+        g = g + pg;
+        b = b + pb;
+    }
+    const uint at = (row * pc.width + x) * 3u;
+    columns[at] = r;
+    columns[at + 1u] = g;
+    columns[at + 2u] = b;
+}

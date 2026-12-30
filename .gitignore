@@ -1,0 +1,51 @@
+# NO GAME DATA IN THIS REPOSITORY, EVER. What comes out of a disc, and what is built out of it, stays on the player's PC.
+/my discs/*
+!/my discs/your dump goes here.txt
+/build/
+/game/
+/new/
+/version before/
+/soundtrack/
+/discs.ini
+/build-report.txt
+/start-said.txt
+/Shenmue.exe
+# the window's icon, made out of the player's own disc at the first start
+/Shenmue.ico
+*.ico
+extracted/
+gen/
+generated/
+*.gdi
+*.cue
+*.cdi
+*.chd
+*.iso
+*.img
+*.bin
+*.BIN
+*.raw
+*.EMU
+*.PKS
+*.PVR
+*.SPR
+*.AFS
+*.ADX
+*.DAT
+*.vmu
+*.vms
+*.vmi
+*.rec
+*.state
+*.ppm
+*.wav
+*.flac
+*.log
+*.obj
+*.pdb
+*.exe
+.vs/
+*.dll
+*.lib
+# other people's libraries stand here whole, SDL's ready library among them
+!/source/third-party/**

@@ -1,0 +1,27 @@
+#version 450
+// The means the safety check for extra pictures looks at, second half (small_down.comp is the first): for each mean the weighted sum of its columns.
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+layout(std430, set = 0, binding = 1) readonly buffer Plan { uint plan[]; };
+layout(std430, set = 0, binding = 2) readonly buffer Columns { float columns[]; };
+layout(std430, set = 0, binding = 3) writeonly buffer Means { float means[]; };  // all reds, all greens, all blues
+layout(push_constant) uniform Push { uint width, across, down, most_x, most_y; } pc;
+
+void main() {
+    const uint x = gl_GlobalInvocationID.x, row = gl_GlobalInvocationID.y;
+    if (x >= pc.across || row >= pc.down) return;
+    const uint base = 256u + 2u * pc.down + pc.down * pc.most_y;
+    const uint first = plan[base + x], count = plan[base + pc.across + x], weights = base + 2u * pc.across + x * pc.most_x;
+    precise float r = 0.0, g = 0.0, b = 0.0;
+    for (uint k = 0u; k < count; ++k) {
+        const float part = uintBitsToFloat(plan[weights + k]);
+        const uint at = (row * pc.width + first + k) * 3u;
+        precise const float pr = columns[at] * part, pg = columns[at + 1u] * part, pb = columns[at + 2u] * part;
+        r = r + pr;
+        g = g + pg;
+        b = b + pb;
+    }
+    const uint n = pc.across * pc.down, i = row * pc.across + x;
+    means[i] = r;
+    means[n + i] = g;
+    means[2u * n + i] = b;
+}

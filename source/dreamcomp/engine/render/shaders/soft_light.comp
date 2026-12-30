@@ -1,0 +1,23 @@
+#version 450
+// The limit of light (dreamcomp, 2026-12-29; soft_light.h). For every point of the window: the light shown so far goes towards the light of the picture that is due, by no
+// more than `most` of full white in one shown picture, for red, green and blue each in linear light. However fast the pictures behind it change, a point can then not
+// brighten or darken by a tenth of white in less than a tenth / `most` shown pictures.
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+layout(set = 0, binding = 0) uniform sampler2D picture;                    // the whole window as it would be shown, encoded as a screen takes it
+layout(std430, set = 0, binding = 1) buffer Light { uvec2 light[]; };      // what is shown: linear, two halves a word
+layout(push_constant) uniform Push { uint width, height, afresh; float most; } pc;
+
+vec3 linear(vec3 c) { return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThanEqual(c, vec3(0.04045))); }
+
+void main() {
+    const uvec2 at = gl_GlobalInvocationID.xy;
+    if (at.x >= pc.width || at.y >= pc.height) return;
+    const uint i = at.y * pc.width + at.x;
+    const vec3 due = linear(texelFetch(picture, ivec2(at), 0).rgb);
+    vec3 now = due;
+    if (pc.afresh == 0u) {
+        const vec3 was = vec3(unpackHalf2x16(light[i].x), unpackHalf2x16(light[i].y).x);
+        now = was + clamp(due - was, vec3(-pc.most), vec3(pc.most));
+    }
+    light[i] = uvec2(packHalf2x16(now.rg), packHalf2x16(vec2(now.b, 0.0)));
+}

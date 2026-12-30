@@ -1,0 +1,439 @@
+# The game's config: where its programs lie in memory, and the places where the port hooks in. No data of the game. Step 2 copies it to build\config; the programs it names are taken out of your own dump there.
+# Shenmue (PAL), MK-5105950 V1.001 (20001005), disc 1 -- dreamcomp game config.
+# Format: dreamcomp/engine/docs/game-config.md. Never commit disc data.
+
+[game]
+id = "shenmue1"
+title = "Shenmue"
+region = "PAL"
+product = "MK-5105950"
+
+[disc]
+sha1_1st_read = "9d7151615e45c3cb627df9f5b0e37960fdff732d"   # the boot file this config was measured against
+
+[binary]
+path = "../extracted/fs/1ST_READ.BIN"   # written by tools/dc.py setup, git-ignored
+load_address = 0x8C010000
+link_address = 0x0C010000
+entry = 0x8C010000
+
+# [[relocations]] and [functions] extra: paste from --suggest-config, with a comment saying how
+# each was found. [hooks]: see dreamcomp docs/HOOKS.md.
+
+# Boot loop pass 1 (2026-12-20, report --frames 1800 --press start@600, fault at frame 30):
+# regions the boot code copies out of the image into low RAM and runs there (the first two
+# match Shenmue Passport's), and one call target discovery missed.
+[functions]
+# Pass 3 (2026-12-20, run to the frame-8,918 fault with --press start@600,a@700,a@950,start@1200,
+# a@1400,a@1800,left@1880,a@1920): call targets the run reached without a translation, so they ran
+# in the interpreter, mixed with translated code (the opening's fault sits in this maths code).
+extra = [0x0C1E2262,  # called once
+         0x0C164CD0,  # called 40 times
+         0x0C1D13B0,  # called 352503 times
+         0x0C1EF06C,  # called 862 times
+         0x0C1EF390,  # called 386301 times
+         0x0C1EFAB0,  # called 14454 times
+         0x0C1F1CE0,  # called 565534 times
+         # Pass 4 (2026-12-23, replays of the player's 60 fps session and the road route, at 30 and
+         # 60): reached without a translation in every long run, so they ran in the interpreter.
+         # 0x0C0B1CB8 sits beside the collision/scene code of a crash traced at 60 (a function's
+         # epilogue ran twice after a task switch, 0x0C0B2630) and was called 200,000-360,000
+         # times a session.
+         0x0C0B1CB8,  # called 203357-359948 times
+         # 2026-12-24: the scripts' command "system value N" (table 0x0c2a961c); N = 2 hands out the game's own speed value
+         # 0x0c20df3c (vblanks a step lasts). Discovery does not see the script command table.
+         0x0C1742C8]  # called 98 times in a 4-minute session
+
+[[relocations]]  # RAM 0x8c004000 reproduces image 0x0c010100 for 3588 bytes
+source = 0x0C010100
+size = 0xE04
+dest = 0x8C004000
+
+[[relocations]]  # RAM 0x8c004e0c reproduces image 0x0c010f0c for 12532 bytes
+source = 0x0C010F0C
+size = 0x30F4
+dest = 0x8C004E0C
+
+[[relocations]]  # RAM 0x8c00e0c8 reproduces image 0x0c2b08b8 for 64 bytes
+source = 0x0C2B08B8
+size = 0x40
+dest = 0x8C00E0C8
+
+# The two emulated arcade games are programs of their own (2026-12-24): the main program reads them from the disc into the RAM below
+# and calls their first instruction. tools/setup_extra.py takes them from the disc at set-up. Another disc's version of a file is
+# noticed when a function is called, and then runs in the interpreter as before.
+# exact_time: these programs run at the pace at which they work through their code, and a recorded session must find them at the same place as
+# in the interpreter. The main program keeps the older count, because every session recorded so far was played with it.
+# source and size: from the file's first byte to its end. Both lines must stay: the programs installed before 2026-12-24 read this
+# very file at every start and refuse an entry without them.
+[[relocations]]  # Hang On, started by fn_0c0df4cc
+file = "../extracted/fs/HANGON/HANGON.EMU"
+source = 0
+size = 0
+dest = 0x8C400000
+entries = [
+    0x8C40000A, 0x8C402238, 0x8C4083EA, 0x8C408B62, 0x8C4099D6, 0x8C409AE6, 0x8C40A442, 0x8C40A742, 0x8C40A880, 0x8C40A8B0,
+    0x8C40A8D4, 0x8C40A920, 0x8C40AB6C, 0x8C40B52C, 0x8C413FFE, 0x8C4147FC, 0x8C414824, 0x8C4148B2, 0x8C416B98, 0x8C416BB6,
+    0x8C416BD8, 0x8C416DA0, 0x8C416DBE, 0x8C416DD2, 0x8C416DFC, 0x8C417020, 0x8C4171E8, 0x8C417250, 0x8C4172C6, 0x8C4172EA,
+    0x8C4172F6, 0x8C417392, 0x8C41DC10, 0x8C41DC28, 0x8C41DC3C, 0x8C41DC58, 0x8C41F9E2, 0x8C420360, 0x8C420E36, 0x8C420E64,
+    0x8C4211B0, 0x8C4213EE, 0x8C4216BA, 0x8C4218C0, 0x8C421930, 0x8C421984, 0x8C422774, 0x8C4227A4, 0x8C4227D4, 0x8C422BE8,
+    0x8C422F52, 0x8C422F6A, 0x8C422F7A, 0x8C424796, 0x8C42533E, 0x8C4253FA, 0x8C425CBA, 0x8C425EFE, 0x8C426190, 0x8C42638C,
+    0x8C427A4C, 0x8C427AB2, 0x8C427B3C, 0x8C427BC4, 0x8C427C4C, 0x8C427CD4, 0x8C427D5C, 0x8C427DC2, 0x8C427E42, 0x8C427EF4,
+    0x8C427F7C, 0x8C428028, 0x8C428092, 0x8C4280FA, 0x8C42819C, 0x8C42FB8C, 0x8C43C19C, 0x8C43C1EC, 0x8C43DD98, 0x8C43DF08,
+    0x8C43E1FE, 0x8C43E612, 0x8C43E750, 0x8C43ECC6, 0x8C43F17E, 0x8C43FB06, 0x8C43FE92, 0x8C43FEB2, 0x8C43FED2, 0x8C44035C,
+    0x8C4406EE, 0x8C440780, 0x8C441CDE, 0x8C4457DC, 0x8C44581A, 0x8C44587E, 0x8C446C46, 0x8C453FE6, 0x8C454124, 0x8C4685CE,
+]
+overlay = true
+exact_time = true
+
+# Hang On's second file, HANGON.BIN, begins with the game's own program (its first 128 KB; tools/setup_extra.py writes them to HANGON/GAME.BIN): a table
+# whose first words are its start (0x0c600520) and two functions for the interrupt; HANGON.EMU calls them. In the interpreter it took nine tenths of
+# the time (2026-12-24). The other entries are functions the search does not find by itself, from DREAM_DEVINTERP_PROFILE=1.
+[[relocations]]
+file = "../extracted/fs/HANGON/GAME.BIN"
+source = 0
+size = 0
+dest = 0x8C600000
+hooks = { 0x8C6016C8 = "hang_on_steer@entry", 0x8C60359C = "hang_on_rider@entry", 0x8C61D1F6 = "hang_on_compare@entry" }  # decides whether stick or d-pad steers; compares two words, for 268 places, two of them the edges of the handle bar's rest zone (arcade_stick)
+entries = [
+    0x8C600520, 0x8C602500, 0x8C602564, 0x8C60DC58, 0x8C601CA0, 0x8C601F68, 0x8C601F70, 0x8C601F78, 0x8C601F80, 0x8C601F88,
+    0x8C601F98, 0x8C602124, 0x8C60213C, 0x8C6022C4, 0x8C6022F8, 0x8C60239C, 0x8C6023C4, 0x8C60248C, 0x8C602678, 0x8C602694,
+    0x8C6026E8, 0x8C602768, 0x8C602798, 0x8C6027FA, 0x8C60281C, 0x8C602852, 0x8C602874, 0x8C602890, 0x8C6028A8, 0x8C602DAC,
+    0x8C603004, 0x8C603038, 0x8C6030DC, 0x8C6030EC, 0x8C6030FC, 0x8C6033DC, 0x8C6033F8, 0x8C603454, 0x8C6034AA, 0x8C6034F4,
+    0x8C60352A, 0x8C60359C, 0x8C6035AC, 0x8C6035CC, 0x8C60362C, 0x8C603654, 0x8C603664, 0x8C6036C4, 0x8C603754, 0x8C6037CC,
+    0x8C603844, 0x8C603A8E, 0x8C603AEC, 0x8C603B18, 0x8C603B66, 0x8C60519C, 0x8C6051A4, 0x8C6051AC, 0x8C6051B4, 0x8C6051BC,
+    0x8C6051D4, 0x8C605288, 0x8C605374, 0x8C605390, 0x8C6053CC, 0x8C605438, 0x8C605440, 0x8C605448, 0x8C605544, 0x8C605656,
+    0x8C60566C, 0x8C6056AC, 0x8C605796, 0x8C6057C4, 0x8C6057D4, 0x8C6057E8, 0x8C6060F0, 0x8C6060FC, 0x8C60610C, 0x8C60611C,
+    0x8C60612C, 0x8C606138, 0x8C606174, 0x8C60617C, 0x8C606184, 0x8C60631C, 0x8C60635A, 0x8C6063B8, 0x8C6063E0, 0x8C6063E8,
+    0x8C606418, 0x8C60646C, 0x8C606524, 0x8C606542, 0x8C60654E, 0x8C60663C, 0x8C6068EC, 0x8C606922, 0x8C60692E, 0x8C60693A,
+    0x8C606946, 0x8C606952, 0x8C60695E, 0x8C60698C, 0x8C606994, 0x8C6069A0, 0x8C6069A8, 0x8C6069B0, 0x8C6069B8, 0x8C6069C0,
+    0x8C6069C8, 0x8C606A06, 0x8C606B2C, 0x8C606BE4, 0x8C606DC2, 0x8C607084, 0x8C6070E4, 0x8C6070F4, 0x8C607100, 0x8C607210,
+    0x8C607228, 0x8C60722E, 0x8C607244, 0x8C607340, 0x8C6073AA, 0x8C6073B4, 0x8C6073BE, 0x8C60740C, 0x8C607442, 0x8C60744A,
+    0x8C607452, 0x8C607582, 0x8C60759C, 0x8C6075D4, 0x8C6078A4, 0x8C607A14, 0x8C607ABC, 0x8C607B34, 0x8C607BE0, 0x8C607CC0,
+    0x8C607F30, 0x8C607F44, 0x8C607F50, 0x8C607F64, 0x8C607F78, 0x8C607F80, 0x8C607F94, 0x8C607FA8, 0x8C607FBC, 0x8C6080D8,
+    0x8C60811C, 0x8C608128, 0x8C60813C, 0x8C608156, 0x8C608188, 0x8C60819C, 0x8C60832C, 0x8C608332, 0x8C608584, 0x8C60858E,
+    0x8C6085A2, 0x8C6085C2, 0x8C6085DC, 0x8C608602, 0x8C60863C, 0x8C608666, 0x8C608676, 0x8C608686, 0x8C60868C, 0x8C6086A0,
+    0x8C6086B8, 0x8C6086CC, 0x8C6086E4, 0x8C608742, 0x8C608752, 0x8C608762, 0x8C6087B8, 0x8C608BCC, 0x8C608DE8, 0x8C608EC8,
+    0x8C608F9C, 0x8C609458, 0x8C609538, 0x8C609664, 0x8C60966C, 0x8C609690, 0x8C609698, 0x8C6096DC, 0x8C6096E4, 0x8C60971C,
+    0x8C609724, 0x8C609770, 0x8C609778, 0x8C6097C4, 0x8C6097CC, 0x8C609818, 0x8C609820, 0x8C609844, 0x8C60984C, 0x8C609874,
+    0x8C6098D4, 0x8C609A84, 0x8C609FD4, 0x8C60A216, 0x8C60A2A4, 0x8C60A6A0, 0x8C60A750, 0x8C60A840, 0x8C60A920, 0x8C60A990,
+    0x8C60A9A4, 0x8C60AA00, 0x8C60AA9C, 0x8C60AC84, 0x8C60ACE6, 0x8C60ACEE, 0x8C60AD0C, 0x8C60ADA8, 0x8C60B07C, 0x8C60B266,
+    0x8C60B288, 0x8C60B70A, 0x8C60B984, 0x8C60BA64, 0x8C60BA9E, 0x8C60BAA6, 0x8C60BAAE, 0x8C60BC84, 0x8C60BCDC, 0x8C60BDAA,
+    0x8C60BFE4, 0x8C60C02C, 0x8C60C896, 0x8C60C89E, 0x8C60C8A6, 0x8C60C8AE, 0x8C60C8B6, 0x8C60C8BE, 0x8C60C8C6, 0x8C60CD0C,
+    0x8C60CD68, 0x8C60CEB0, 0x8C60CF8C, 0x8C60D178, 0x8C60D180, 0x8C60D198, 0x8C60D1CE, 0x8C60D1D6, 0x8C60D22C, 0x8C60D234,
+    0x8C60D23C, 0x8C60D326, 0x8C60D440, 0x8C60D44E, 0x8C60D540, 0x8C60D5DC, 0x8C60D630, 0x8C60D6C4, 0x8C60D6E8, 0x8C60D760,
+    0x8C60D97C, 0x8C60D984, 0x8C60D98C, 0x8C60D994, 0x8C60D99C, 0x8C60D9A4, 0x8C60D9AC, 0x8C60D9B4, 0x8C60D9BC, 0x8C60D9C4,
+    0x8C60D9CC, 0x8C60D9D4, 0x8C60D9DC, 0x8C60D9E4, 0x8C60D9EC, 0x8C60DA30, 0x8C60DA58, 0x8C60DA94, 0x8C60DABC, 0x8C60DAF4,
+    0x8C60DB24, 0x8C60DB5C, 0x8C60DBB4, 0x8C60DBBC, 0x8C60DBC8, 0x8C60DCA4, 0x8C60DD2E, 0x8C60DD9E, 0x8C60DE0C, 0x8C60DE14,
+    0x8C60DF78, 0x8C60DFFE, 0x8C60E4C8, 0x8C60E5D4, 0x8C60E67E, 0x8C60E6B4, 0x8C60E754, 0x8C60E794, 0x8C60E7A8,
+]
+overlay = true
+exact_time = true
+
+[[relocations]]  # Space Harrier (EMU.BIN out of HARRIER.PKS), started by fn_0c0df9a8
+file = "../extracted/fs/HARRIER/EMU.BIN"
+source = 0
+size = 0
+dest = 0x8C410000
+entries = [
+    0x8C410000, 0x8C420070, 0x8C4200A4, 0x8C4200B8, 0x8C4200D0, 0x8C4200F0, 0x8C420104, 0x8C420140, 0x8C420154, 0x8C42017C,
+    0x8C420190, 0x8C4201A4, 0x8C4201D0, 0x8C4201F0, 0x8C420204, 0x8C420220, 0x8C420234, 0x8C4202C0, 0x8C4202E0, 0x8C4202F4,
+    0x8C42044C, 0x8C420460, 0x8C420474, 0x8C420488, 0x8C42049C, 0x8C4204B0, 0x8C4204D0, 0x8C4204E4, 0x8C4204F8, 0x8C42050C,
+    0x8C420514, 0x8C420538, 0x8C420574, 0x8C420704, 0x8C420718, 0x8C420744, 0x8C420758, 0x8C42076C, 0x8C420780, 0x8C420794,
+    0x8C4207A8, 0x8C4207BC, 0x8C4207D0, 0x8C420824, 0x8C420838, 0x8C42084C, 0x8C420860, 0x8C42092C, 0x8C420D24, 0x8C420D38,
+    0x8C420D4C, 0x8C420D60, 0x8C420D80, 0x8C420F78, 0x8C4213D4, 0x8C421414, 0x8C421438, 0x8C421480, 0x8C4215E0, 0x8C421628,
+    0x8C421636, 0x8C4216B8, 0x8C4216CC, 0x8C4216DC, 0x8C421780, 0x8C421794, 0x8C4217B4, 0x8C421860, 0x8C421874, 0x8C4218A4,
+    0x8C421950, 0x8C421964, 0x8C4219F4, 0x8C421AC0, 0x8C421B14, 0x8C421BA4, 0x8C421C9C, 0x8C421CB0, 0x8C4223B0, 0x8C4223C4,
+    0x8C4223D8, 0x8C4223FC, 0x8C422410, 0x8C422424, 0x8C42248C, 0x8C422CAC, 0x8C422CCC, 0x8C422CEC, 0x8C422D10, 0x8C422D2C,
+    0x8C422D48, 0x8C422DDC, 0x8C422E00, 0x8C422E28, 0x8C422E4C, 0x8C422E6C, 0x8C422E90, 0x8C422EA4, 0x8C422F80, 0x8C422F9C,
+    0x8C42303C, 0x8C4231AC, 0x8C423208, 0x8C42326C, 0x8C423280, 0x8C423294, 0x8C4233E8, 0x8C423AFC, 0x8C423B28, 0x8C423B44,
+    0x8C423BA4, 0x8C423D74, 0x8C423E10, 0x8C423ED0, 0x8C423F20, 0x8C423F38, 0x8C424524, 0x8C424538, 0x8C42454C, 0x8C424560,
+    0x8C424574, 0x8C424588, 0x8C42459C, 0x8C4245C4, 0x8C4245F0, 0x8C424604, 0x8C424618, 0x8C42462C, 0x8C424640, 0x8C424654,
+    0x8C424668, 0x8C42467C, 0x8C424690, 0x8C4246A4, 0x8C4251B0, 0x8C4251C4, 0x8C425248, 0x8C425404, 0x8C425430, 0x8C425458,
+    0x8C42555C, 0x8C425580, 0x8C4255FA, 0x8C425884, 0x8C425924, 0x8C425964, 0x8C4259AC, 0x8C425C44, 0x8C425D08, 0x8C425FB2,
+    0x8C4262E8, 0x8C426444, 0x8C426D30, 0x8C4272BC, 0x8C4272F4, 0x8C427428, 0x8C4275C0, 0x8C427878, 0x8C427C50, 0x8C427C88,
+    0x8C4288D0, 0x8C428974, 0x8C4295BC, 0x8C429602, 0x8C429644, 0x8C4296A4, 0x8C429A54, 0x8C429A68, 0x8C429A7C, 0x8C429A90,
+    0x8C429AA4, 0x8C429AD8, 0x8C429B08, 0x8C429B30, 0x8C42A09C, 0x8C42A1FC, 0x8C42A24C, 0x8C42A760, 0x8C42A798, 0x8C42B04C,
+    0x8C42B084, 0x8C42B880, 0x8C42C11A, 0x8C42C322, 0x8C42C408, 0x8C42C57C, 0x8C42C5A0, 0x8C42C664, 0x8C42C680, 0x8C42C6A0,
+    0x8C42C754, 0x8C42C784, 0x8C42C7B8, 0x8C42C8D8, 0x8C42C8F0, 0x8C42CB64, 0x8C42D1D4, 0x8C42D1E8, 0x8C42D1FC, 0x8C42D228,
+    0x8C42D268, 0x8C42D28C, 0x8C42D598, 0x8C42D5C0, 0x8C42D9DC, 0x8C42DF40, 0x8C42E0D8, 0x8C42E16A, 0x8C42E198, 0x8C42E258,
+    0x8C42E284, 0x8C42EA9C, 0x8C42F838, 0x8C42FA94, 0x8C42FAD4, 0x8C42FD58, 0x8C42FDEC, 0x8C4301D0, 0x8C4302F0, 0x8C4306E8,
+    0x8C4307BC, 0x8C4307F6, 0x8C43A266, 0x8C43A3F8, 0x8C43A818, 0x8C43A9BC, 0x8C43AB28, 0x8C43ADAC, 0x8C43B674, 0x8C43B6D8,
+    0x8C4456F0, 0x8C44570C, 0x8C445728, 0x8C445744, 0x8C445760, 0x8C44577C, 0x8C445798, 0x8C4459AC, 0x8C4459E4, 0x8C445A00,
+    0x8C445D0C, 0x8C445D20, 0x8C445D64, 0x8C445D78, 0x8C445E18, 0x8C445E84, 0x8C445EC0, 0x8C445EC8, 0x8C445EE6, 0x8C446060,
+    0x8C4467E4, 0x8C446818, 0x8C446958, 0x8C472394, 0x8C4723A8, 0x8C4723BC, 0x8C4723D0, 0x8C4723E4, 0x8C4723F8, 0x8C47240C,
+    0x8C472420, 0x8C472434, 0x8C4727B4, 0x8C4727C8, 0x8C4727DC, 0x8C473604, 0x8C473638,
+]
+overlay = true
+exact_time = true
+
+# Title music with a VGA save (2026-12-21, src/shenmue1.cpp "Title music with a VGA save"): found
+# with DREAM_AICA_EVENTS (the sound CPU reset at 4.9 s), a return trace in the interpreter and entry
+# logs on these functions.
+[hooks]
+0x8C1873E8 = "vga_notice_setup@entry"  # loads/shows the VGA notice text (skipped from the boot check)
+0x8C186F08 = "vga_notice_task"   # notice task: starts in the dismiss state when skipped
+0x8C186ADC = "display_mode_switch@entry"  # display-mode switch, tail-calls the system re-init
+0x8C093274 = "motion_step@entry"  # motion-time stepper (time += step): halved at 60 fps (testing)
+0x8C10BDC8 = "person_made@entry"    # makes a character's record: its motion speeds = 0.5 * the speed value 0x0c20df3c
+0x8C10E218 = "person_update@entry"  # one character's motion step (time, second motion, transition counters)
+0x8C0F6F40 = "cutscene_motion"      # a cutscene's motions: time += 0.5 * the speed value, read on every step
+0x8C1834D0 = "object_motion"        # object animation: its frame (+12) += its speed (+16)
+# Half steps (2026-12-24, src/shenmue1_half_step.inc): where the game's own rules count whole steps.
+0x8C105854 = "motion_pose@entry"    # a motion's pose and root movement at a time (fr4), since the time before (0x0c2a2bb4)
+0x8C10DB04 = "motion_pose_b@entry"  # the same for motions of the other kind: times in the motion record (r4)
+0x8C111908 = "blend_weight@entry"   # weight of a change of motion: r4 steps of r5
+0x8C093BA4 = "joint_place@entry"     # a joint's point at a time (r4 = joint, fr4 = time in frames), from its curves; written to +16
+0x8C093C78 = "joint_angles@entry"    # the same for its three angles; written to +10, +12, +14
+0x8C11016C = "motion_layer2@entry"  # a person's second motion (r4 = motion record): time +292, weight +744
+0x8C092FE8 = "bone_weight@entry"    # gives all bones of a list (r4) one weight (fr4)
+0x8C189918 = "camera_filter@entry"  # follow filter of the walking camera: r5 += (r4 - r5) * r7, no faster than r6 (the step before) + a constant
+0x8C0FEA9C = "path_step"            # a person's (r4) step along a path, with its turning
+0x8C11484C = "walk_mix@entry"       # sets a person's (r4 = motion record) mix of walking and running (+328) to fr4
+0x8C112464 = "camera_path@entry"    # the camera on a path: shows its clock 0x0c21a308 (1/60 s), then clock += 2
+0x8C14CB0C = "camera_rule_a@entry"  # two rules on top of the camera's mode: following someone past walls,
+0x8C14D5BE = "camera_rule_b@entry"  # and turning the view with the stick
+0x8C178E26 = "camera_done@entry"    # the camera's task asks this once before its mode and once when all its rules have run (from 0x0c09ee66): the view is complete
+0x8C1D4BE0 = "view_shape@entry"     # the library sets the view (projection, its four edges for leaving out, the scale on the screen) from r4 = angle, fr4 = shape, fr5 = near, fr6 = far
+0x8C093F20 = "view_test@entry"      # the game's own test for what is in view gets its numbers: fr4, fr5, fr6 = how far, fr7, fr8 = half width and half height at distance 1
+0x8C09AF40 = "sky_sheets"           # draws the sky: twenty flat sheets of 88 bytes, worked out in points of the screen
+0x8C17E690 = "flat_picture"         # draws a flat sheet with a texture: r4 = flags, four corners (x, y), colours, texture's edges; fr4 = depth
+0x8C17E5BC = "flat_colour"          # the same in a colour alone
+0x8C183024 = "object_pose@entry"    # an animated object's pose (r4 = motion, r5 = bones) at frame r6 + fr4
+0x8C10EF5C = "change_blend@entry"   # a change of motion of the ways 7, 10 and 11: its weights, from the counts +120 and +122 of the motion record (r4)
+0x8C13258C = "hanging_things"       # physics of what hangs on a person (hair, braids, ribbons, belts): r4 = first joint, r5 = object; called right before the person is drawn
+0x8C09BD36 = "blow_trail@entry"      # a person's last poses drawn again, see-through (part FIGP; r4 = object)
+0x8C0AE936 = "cloth_joint"          # a piece of cloth (part CLMD) right before its joint (r4) is drawn: its small calculation goes one step on, once in a step
+0x8C0B514C = "behind_wall"          # does a wall hide a piece of scenery (r4 = its middle in the view's space, fr4 = radius; r0 = 0: hidden)
+0x8C0B509C = "behind_wall_b"        # the same for a place in the world
+0x8C0903EC = "face_step"            # a face goes one step on to its next expression, and the eyelids (r5 = the face's record + 68, r6 = the eyes' data, r7 = the face's table)
+0x8C1790C6 = "scene_curves"         # a scene moves someone: place, angles and look-at point from its curves at the time count / 30, then the count goes up (r4 = the curves, count at +0; r5 = nine words out)
+0x8C110DAC = "body_push@entry"      # walls and floor push a person's body: all its bones move by fr4, fr5, fr6 (r4 = motion record)
+0x8C1063F6 = "look_turn"            # looking at something: turns the trunk, or turns or nods the head, by one step (@(r4+16) = angle now, r6 = the new one)
+0x8C10683C = "look_follow"          # the same at a fixed rate, for the head: r6 = turn, r7 = nod
+0x8C0D92E8 = "hand_step@entry"      # a hand's ten finger angles: += the amounts at +96 a step, or the goals at +56 when the count +12 has run out (r4 = its record)
+0x8C18B3B6 = "sky_layer@entry"      # a layer of the sky (r4): its texture moves on by +4 and +6 a step
+0x8C1C9CB0 = "wave_step@entry"      # the 64 waves of sky layer r4 (20 bytes each, from 0x0c2281b0 + 3688 * r4 + 96): phases += +8 and +16 a step, then their sum
+0x8C094C60 = "weather_draw@entry"   # draws the particles of the weather (r4 = the first of its nodes); each is moved by a function of its own first
+0x8C09C324 = "card_result@entry"    # the card library reports a finished operation: r4 = drive, r5 = operation (1 a card came, 2 it went, 11 loaded, 12 saved, 14 read some blocks), r6 = result (0 good)
+0x8C1DC5D4 = "card_turn@entry"      # the card library's turn, once a vblank from an interrupt: its own thread goes on, cards that came or went are noticed
+# The library's functions that hand it a request (2026-12-24): each writes the operation first and what it needs after that.
+0x8C1DC714 = "card_request"
+0x8C1DC750 = "card_request"
+0x8C1DC7BE = "card_request"
+0x8C1DCA9C = "card_request"
+0x8C1DCAE2 = "card_request"
+0x8C1DCB64 = "card_request"
+0x8C1DCBAE = "card_request"
+0x8C1DCBFA = "card_request"
+0x8C1DCC40 = "card_request"
+0x8C1DCD40 = "card_request"
+0x8C1DCDBE = "card_request"
+0x8C1DCE24 = "card_request"
+0x8C1DCE7C = "card_request"
+0x8C1DCEDA = "card_request"
+0x8C1DCF38 = "card_request"
+0x8C1DCF8E = "card_request"
+0x8C1DCFE4 = "card_request"
+0x8C1DD028 = "card_request"
+0x8C09C4D4 = "card_save"            # begins to save (r4 = the data); 0 = begun, else the reason
+0x8C1742C8 = "script_sysvalue@entry"  # script command "system value N" (N = 2: the speed value)
+0x8C0EFDBA = "set_frame_rate@entry"  # SetFrameRate(r4): interval = 60 / r4 (testing: 60 from boot)
+0x8C0AAA50 = "task_0c0aaa50"  # free-roam task (testing: task probe)
+0x8C097540 = "task_0c097540"  # free-roam task (testing: task probe)
+0x8C137464 = "task_0c137464"  # free-roam task (testing: task probe)
+0x8C0C9700 = "task_0c0c9700"  # free-roam task (testing: task probe)
+0x8C0F0420 = "task_0c0f0420"  # free-roam task (testing: task probe)
+0x8C143E74 = "task_0c143e74"  # free-roam task (testing: task probe)
+0x8C1376B2 = "task_0c1376b2"  # free-roam task (testing: task probe)
+0x8C1C756C = "task_0c1c756c"  # free-roam task (testing: task probe)
+0x8C0EA5B4 = "task_0c0ea5b4"  # free-roam task (testing: task probe)
+0x8C142E3E = "task_0c142e3e"  # free-roam task (testing: task probe)
+0x8C17BC58 = "task_0c17bc58"  # free-roam task (testing: task probe)
+0x8C0F1338 = "task_0c0f1338"  # free-roam task (testing: task probe)
+0x8C153524 = "task_0c153524"  # free-roam task (testing: task probe)
+0x8C0EBB20 = "task_0c0ebb20"  # free-roam task (testing: task probe)
+0x8C09EC10 = "task_0c09ec10"  # free-roam task (testing: task probe)
+0x8C180C00 = "task_0c180c00"  # free-roam task (testing: task probe)
+0x8C114CE6 = "task_0c114ce6"  # free-roam task (testing: task probe)
+0x8C11737C = "task_0c11737c"  # one street person's update, called per walker by the street task
+                              # 0x0C114CE6 (testing: hold walkers at 30 without the street loading)
+0x8C15EC76 = "task_0c15ec76"  # free-roam task (testing: task probe)
+0x8C1BAF7C = "task_0c1baf7c"  # free-roam task (testing: task probe)
+0x8C1828B0 = "task_0c1828b0"  # free-roam task (testing: task probe)
+0x8C0CCA74 = "task_0c0cca74"  # free-roam task (testing: task probe)
+0x8C0AC088 = "task_0c0ac088"  # free-roam task (testing: task probe)
+0x8C0FC3D0 = "task_0c0fc3d0"  # free-roam task (testing: task probe)
+0x8C17CE5C = "task_0c17ce5c"  # free-roam task (testing: task probe)
+0x8C1440AC = "task_0c1440ac"  # free-roam task (testing: task probe)
+0x8C12E748 = "task_0c12e748"  # free-roam task (testing: task probe)
+0x8C0E7EC0 = "task_0c0e7ec0"  # free-roam task (testing: task probe)
+0x8C15290E = "task_0c15290e"  # free-roam task (testing: task probe)
+0x8C137104 = "task_0c137104"  # free-roam task (testing: task probe)
+0x8C177742 = "task_0c177742"  # free-roam task (testing: task probe)
+0x8C0BA71C = "task_0c0ba71c"  # free-roam task (testing: task probe)
+0x8C1B86B0 = "task_0c1b86b0"  # free-roam task (testing: task probe)
+0x8C1612DC = "task_0c1612dc"  # free-roam task (testing: task probe)
+0x8C1744BC = "task_0c1744bc"  # free-roam task (testing: task probe)
+0x8C114D54 = "task_0c114d54"  # free-roam task (testing: task probe)
+0x8C12FACE = "task_0c12face"  # free-roam task (testing: task probe)
+0x8C099816 = "task_0c099816"  # free-roam task (testing: task probe)
+0x8C0A0EDA = "task_0c0a0eda"  # free-roam task (testing: task probe)
+0x8C0A47AC = "task_0c0a47ac"  # free-roam task (testing: task probe)
+0x8C0A4874 = "task_0c0a4874"  # free-roam task (testing: task probe)
+0x8C0A48CA = "task_0c0a48ca"  # free-roam task (testing: task probe)
+0x8C18BC6C = "task_0c18bc6c"  # free-roam task (testing: task probe)
+0x8C11312E = "task_0c11312e"  # free-roam task (testing: task probe)
+0x8C1BC794 = "task_0c1bc794"  # free-roam task (testing: task probe)
+0x8C0F2B40 = "task_0c0f2b40"  # free-roam task (testing: task probe)
+0x8C1432D8 = "task_0c1432d8"  # free-roam task (testing: task probe)
+0x8C14F584 = "task_0c14f584"  # free-roam task (testing: task probe)
+0x8C181A96 = "task_0c181a96"  # free-roam task (testing: task probe)
+0x8C0F2DCE = "task_0c0f2dce"  # free-roam task (testing: task probe)
+0x8C1C1832 = "task_0c1c1832"  # free-roam task (testing: task probe)
+0x8C13A270 = "task_0c13a270"  # free-roam task (testing: task probe)
+0x8C0E4BE8 = "task_0c0e4be8"  # free-roam task (testing: task probe)
+0x8C0E051E = "task_0c0e051e"  # free-roam task (testing: task probe)
+0x8C0F2D92 = "task_0c0f2d92"  # free-roam task (testing: task probe)
+0x8C1B4E9A = "task_0c1b4e9a"  # free-roam task (testing: task probe)
+0x8C0E7250 = "task_0c0e7250"  # free-roam task (testing: task probe)
+0x8C0E562C = "task_0c0e562c"  # free-roam task (testing: task probe)
+0x8C1DE0D0 = "task_0c1de0d0"  # frame task 0x0c0efe40 call (testing: task probe)
+0x8C1CEB70 = "task_0c1ceb70"  # frame task 0x0c0efe40 call (testing: task probe)
+0x8C1CF410 = "task_0c1cf410"  # frame task 0x0c0efe40 call (testing: task probe)
+0x8C1DC2E8 = "task_0c1dc2e8"  # frame task 0x0c0efe40 call (testing: task probe)
+0x8C1CE2D0 = "task_0c1ce2d0"  # frame task 0x0c0efe40 call (testing: task probe)
+0x8C1CEB50 = "task_0c1ceb50"  # frame task 0x0c0efe40 call (testing: task probe)
+0x8C1372D8 = "task_0c1372d8"  # frame task 0x0c0efe40 call (testing: task probe)
+0x8C1CCC00 = "task_0c1ccc00"  # frame task 0x0c0efe40 call (testing: task probe)
+0x8C0BDB0C = "task_0c0bdb0c"  # frame task 0x0c0efe40 call (testing: task probe)
+0x8C141D38 = "task_0c141d38"  # frame task 0x0c0efe40 call (testing: task probe)
+0x8C0EFC82 = "task_0c0efc82"  # frame task 0x0c0efe40 call (testing: task probe)
+0x8C09E180 = "task_0c09e180"  # title or house task (testing: task probe)
+0x8C0EF41C = "task_0c0ef41c"  # title or house task (testing: task probe)
+0x8C12ECCA = "task_0c12ecca"  # title or house task (testing: task probe)
+0x8C184C76 = "task_0c184c76"  # title or house task (testing: task probe)
+0x8C184298 = "task_0c184298"  # top-level task during the title menus (testing: task probe, 2026-12-23)
+0x8C1867C0 = "task_0c1867c0"  # title or house task (testing: task probe)
+# Every other function the game can start as a task (2026-12-24): the literals it hands to its task
+# functions 0x0c0970bc, 0x0c097164, 0x0c097176, 0x0c097522, 0x0c097530, 0x0c097738 and 0x0c09776c, and
+# its table of twelve main modes at 0x0c29af48. At 60 each is held at 30 steps until it is converted.
+0x8C0971B4 = "task_0c0971b4"  # can be started as a task (static list, 2026-12-24)
+0x8C097A4C = "task_0c097a4c"  # can be started as a task (static list, 2026-12-24)
+0x8C097CE0 = "task_0c097ce0"  # can be started as a task (static list, 2026-12-24)
+0x8C098688 = "task_0c098688"  # can be started as a task (static list, 2026-12-24)
+0x8C0ACF36 = "task_0c0acf36"  # can be started as a task (static list, 2026-12-24)
+0x8C0B97DA = "task_0c0b97da"  # can be started as a task (static list, 2026-12-24)
+0x8C0C9784 = "task_0c0c9784"  # can be started as a task (static list, 2026-12-24)
+0x8C0D9F9E = "task_0c0d9f9e"  # can be started as a task (static list, 2026-12-24)
+0x8C0DF4CC = "task_0c0df4cc"  # can be started as a task (static list, 2026-12-24)
+0x8C0DF9A8 = "task_0c0df9a8"  # can be started as a task (static list, 2026-12-24)
+0x8C0E007C = "task_0c0e007c"  # can be started as a task (static list, 2026-12-24)
+0x8C0E1F14 = "task_0c0e1f14"  # can be started as a task (static list, 2026-12-24)
+0x8C0E5588 = "task_0c0e5588"  # can be started as a task (static list, 2026-12-24)
+0x8C0E561E = "task_0c0e561e"  # can be started as a task (static list, 2026-12-24)
+0x8C0E6E90 = "task_0c0e6e90"  # can be started as a task (static list, 2026-12-24)
+0x8C0E7E4E = "task_0c0e7e4e"  # can be started as a task (static list, 2026-12-24)
+0x8C0E8D6A = "task_0c0e8d6a"  # can be started as a task (static list, 2026-12-24)
+0x8C0EE85A = "task_0c0ee85a"  # can be started as a task (static list, 2026-12-24)
+0x8C0EEA26 = "task_0c0eea26"  # can be started as a task (static list, 2026-12-24)
+0x8C0EECB4 = "task_0c0eecb4"  # can be started as a task (static list, 2026-12-24)
+0x8C0EF174 = "task_0c0ef174"  # can be started as a task (static list, 2026-12-24)
+0x8C0EF44E = "task_0c0ef44e"  # can be started as a task (static list, 2026-12-24)
+0x8C0EF768 = "task_0c0ef768"  # can be started as a task (static list, 2026-12-24)
+0x8C0EFC10 = "task_0c0efc10"  # can be started as a task (static list, 2026-12-24)
+0x8C0EFC54 = "task_0c0efc54"  # can be started as a task (static list, 2026-12-24)
+0x8C0F2DB0 = "task_0c0f2db0"  # can be started as a task (static list, 2026-12-24)
+0x8C0F54A2 = "task_0c0f54a2"  # can be started as a task (static list, 2026-12-24)
+0x8C0FC292 = "task_0c0fc292"  # can be started as a task (static list, 2026-12-24)
+0x8C113166 = "task_0c113166"  # can be started as a task (static list, 2026-12-24)
+0x8C12E66E = "task_0c12e66e"  # can be started as a task (static list, 2026-12-24)
+0x8C131844 = "task_0c131844"  # can be started as a task (static list, 2026-12-24)
+0x8C131848 = "task_0c131848"  # can be started as a task (static list, 2026-12-24)
+0x8C137174 = "task_0c137174"  # can be started as a task (static list, 2026-12-24)
+0x8C138C18 = "task_0c138c18"  # can be started as a task (static list, 2026-12-24)
+0x8C13A720 = "task_0c13a720"  # can be started as a task (static list, 2026-12-24)
+0x8C143218 = "task_0c143218"  # can be started as a task (static list, 2026-12-24)
+0x8C14404C = "task_0c14404c"  # can be started as a task (static list, 2026-12-24)
+0x8C14F46C = "task_0c14f46c"  # can be started as a task (static list, 2026-12-24)
+0x8C14FD8C = "task_0c14fd8c"  # can be started as a task (static list, 2026-12-24)
+0x8C15247C = "task_0c15247c"  # can be started as a task (static list, 2026-12-24)
+0x8C17CAD0 = "task_0c17cad0"  # can be started as a task (static list, 2026-12-24)
+0x8C17EC96 = "task_0c17ec96"  # can be started as a task (static list, 2026-12-24)
+0x8C17ED08 = "task_0c17ed08"  # can be started as a task (static list, 2026-12-24)
+0x8C17ED28 = "task_0c17ed28"  # can be started as a task (static list, 2026-12-24)
+0x8C17ED30 = "task_0c17ed30"  # can be started as a task (static list, 2026-12-24)
+0x8C17EDB4 = "task_0c17edb4"  # can be started as a task (static list, 2026-12-24)
+0x8C17EDC4 = "task_0c17edc4"  # can be started as a task (static list, 2026-12-24)
+0x8C17EDE6 = "task_0c17ede6"  # can be started as a task (static list, 2026-12-24)
+0x8C17EE08 = "task_0c17ee08"  # can be started as a task (static list, 2026-12-24)
+0x8C17EEB2 = "task_0c17eeb2"  # can be started as a task (static list, 2026-12-24)
+0x8C17EF1C = "task_0c17ef1c"  # can be started as a task (static list, 2026-12-24)
+0x8C17EFDA = "task_0c17efda"  # can be started as a task (static list, 2026-12-24)
+0x8C17F008 = "task_0c17f008"  # can be started as a task (static list, 2026-12-24)
+0x8C17F4F8 = "task_0c17f4f8"  # can be started as a task (static list, 2026-12-24)
+0x8C17F9AC = "task_0c17f9ac"  # can be started as a task (static list, 2026-12-24)
+0x8C17FD0A = "task_0c17fd0a"  # can be started as a task (static list, 2026-12-24)
+0x8C180B6C = "task_0c180b6c"  # can be started as a task (static list, 2026-12-24)
+0x8C181A7A = "task_0c181a7a"  # can be started as a task (static list, 2026-12-24)
+0x8C181C24 = "task_0c181c24"  # can be started as a task (static list, 2026-12-24)
+0x8C181C92 = "task_0c181c92"  # can be started as a task (static list, 2026-12-24)
+0x8C181C9E = "task_0c181c9e"  # can be started as a task (static list, 2026-12-24)
+0x8C1826EA = "task_0c1826ea"  # can be started as a task (static list, 2026-12-24)
+0x8C1828A8 = "task_0c1828a8"  # can be started as a task (static list, 2026-12-24)
+0x8C183AD4 = "task_0c183ad4"  # can be started as a task (static list, 2026-12-24)
+0x8C183E98 = "task_0c183e98"  # can be started as a task (static list, 2026-12-24)
+0x8C183F46 = "task_0c183f46"  # can be started as a task (static list, 2026-12-24)
+0x8C183F5C = "task_0c183f5c"  # can be started as a task (static list, 2026-12-24)
+0x8C1840C4 = "task_0c1840c4"  # can be started as a task (static list, 2026-12-24)
+0x8C1868D4 = "task_0c1868d4"  # can be started as a task (static list, 2026-12-24)
+0x8C186DDC = "task_0c186ddc"  # can be started as a task (static list, 2026-12-24)
+0x8C18738A = "task_0c18738a"  # can be started as a task (static list, 2026-12-24)
+0x8C192548 = "task_0c192548"  # can be started as a task (static list, 2026-12-24)
+0x8C19D514 = "task_0c19d514"  # can be started as a task (static list, 2026-12-24)
+0x8C19FBC8 = "task_0c19fbc8"  # can be started as a task (static list, 2026-12-24)
+0x8C1ABBF2 = "task_0c1abbf2"  # can be started as a task (static list, 2026-12-24)
+0x8C1B61A4 = "task_0c1b61a4"  # can be started as a task (static list, 2026-12-24)
+0x8C1B6382 = "task_0c1b6382"  # can be started as a task (static list, 2026-12-24)
+0x8C0EF394 = "task_0c0ef394"  # can be started as a task (static list, 2026-12-24)
+0x8C184594 = "task_0c184594"  # can be started as a task (static list, 2026-12-24)
+0x8C1845BA = "task_0c1845ba"  # can be started as a task (static list, 2026-12-24)
+0x8C18466C = "task_0c18466c"  # can be started as a task (static list, 2026-12-24)
+0x8C1872FE = "task_0c1872fe"  # can be started as a task (static list, 2026-12-24)
+# The parts a person or thing is made of (2026-12-24): the people's task 0x0c0aaa50 calls each of its object's parts, a list at
+# +152 made by fn_0x0c0aad6c(object, tag, size, function). On an in-between frame at 60 only the converted ones run.
+0x8C09E2B2 = "part_0c09e2b2"  # CALE
+0x8C0A2E98 = "part_0c0a2e98"  # CCOW
+0x8C0A62DC = "part_0c0a62dc"  # CPCT
+0x8C0AC1CC = "part_0c0ac1cc"  # CLIP
+0x8C0ACD76 = "part_0c0acd76"  # CLOK
+0x8C0AE758 = "part_0c0ae758"  # CLMD
+0x8C0BBB60 = "part_0c0bbb60"  # FACE
+0x8C0BF100 = "part_0c0bf100"  # FLMW
+0x8C0C8FB0 = "part_0c0c8fb0"  # -
+0x8C0D9492 = "part_0c0d9492"  # MHND
+0x8C0DDEFC = "part_0c0ddefc"  # HNDL
+0x8C0E315E = "part_0c0e315e"  # IMGM
+0x8C0EE1BA = "part_0c0ee1ba"  # LNWK
+0x8C0F1564 = "part_0c0f1564"  # MEVW
+0x8C0F5348 = "part_0c0f5348"  # CPAM
+0x8C0F54E8 = "part_0c0f54e8"  # LAMP
+0x8C0FEB6A = "part_0c0feb6a"  # VMPT
+0x8C0FEB6E = "part_0c0feb6e"  # XMPT
+0x8C0FEDF6 = "part_0c0fedf6"  # WMPT
+0x8C0FEEEA = "part_0c0feeea"  # YMPT
+0x8C0FF0F6 = "part_0c0ff0f6"  # LKPT
+0x8C1136BC = "part_0c1136bc"  # MOTM
+0x8C132588 = "part_0c132588"  # OSAG
+0x8C1454B8 = "part_0c1454b8"  # REFB
+0x8C16919C = "part_0c16919c"  # PATW
+0x8C16A868 = "part_0c16a868"  # PTMV
+0x8C16AAB0 = "part_0c16aab0"  # PTTM
+0x8C16C26C = "part_0c16c26c"  # TELM
+0x8C171356 = "part_0c171356"  # GAME
+0x8C17C8BC = "part_0c17c8bc"  # SPSS
+0x8C191890 = "part_0c191890"  # VEHI
+0x8C1B496C = "part_0c1b496c"  # W3DW
+0x8C09E780 = "camera_view"   # the camera: its follow filter (eye += (wanted - eye) * k) and the view matrix
+0x8C151004 = "disc_page@entry"  # the pages of the disc change and the saves around it
+0x8C0EFE40 = "frame_root"  # the first task of the ring: waits for the vblank, ends and starts a frame

@@ -1,0 +1,29 @@
+# Shenmue I port: "remastered" pad layout (2026-12-22). Shenmue.exe passes this file with
+# --bindings when shenmue1.ini says pad_layout = remastered (the default); keys.txt is the
+# original layout. Anything not listed keeps the engine default (A/B/X/Y/Start/triggers as on
+# the pad).
+#  - the pad's LEFT stick drives the Dreamcast d-pad (8 ways: up/down and left/right are read
+#    separately, so diagonals work), past the dead zone below;
+#  - the pad's own d-pad still drives the d-pad (second slot);
+#  - the pad's RIGHT stick drives the Dreamcast analogue stick.
+version = 1
+deadzone = 25
+
+[keyboard]
+a = key:Return
+b = key:Backspace
+start = key:Space
+
+[gamepad]
+dpad_up = axis:lefty-
+dpad_down = axis:lefty+
+dpad_left = axis:leftx-
+dpad_right = axis:leftx+
+dpad_up.2 = button:dpup
+dpad_down.2 = button:dpdown
+dpad_left.2 = button:dpleft
+dpad_right.2 = button:dpright
+stick_up = axis:righty-
+stick_down = axis:righty+
+stick_left = axis:rightx-
+stick_right = axis:rightx+

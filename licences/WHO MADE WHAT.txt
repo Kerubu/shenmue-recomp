@@ -1,0 +1,44 @@
+WHAT THIS PROJECT IS MADE OF, WHO MADE IT, AND ITS LICENCES
+
+The whole project may be used, changed and passed on under the GNU General Public
+License, version 2 (LICENSE in the main folder). The parts of other people keep their own licences.
+There is no warranty for any of it.
+
+OUR OWN PART
+  source\dreamcomp   dreamcomp by Daniel Gomes Vieira and contributors: the menus,
+                     the settings, the layer between engine and game. GPL-2.0
+  source\port        the port of Shenmue I. GPL-2.0
+  tools, .cmd files  the steps for building it. GPL-2.0
+
+THE ENGINE
+  source\dreamcomp\engine
+                     dream-recomp by phobos665: github.com/phobos665/dream-recomp,
+                     GPL-2.0. Parts of it come from Flycast by flyinghead and
+                     contributors (github.com/flyinghead/flycast, GPL-2.0), mainly
+                     the sound chip.
+                     This is a changed version. It was changed for dreamcomp and
+                     for this port between 5 October and 30 December 2026, in
+                     nearly every file of its folders runtime, render, audio and
+                     translator. For this repository the part for going online (modem
+                     connection, picoTCP) was taken out on 30 December 2026.
+
+OTHER PEOPLE'S LIBRARIES, unchanged, not always with every folder
+  libchdr 0.3.0      disc images: BSD, Romain Tisserand and contributors. In it
+                     LZMA SDK 26.02 (public domain, Igor Pavlov), miniz 3.1.2
+                     (public domain) and zstd 1.5.7 (BSD or GPL-2.0, Meta; used
+                     here under GPL-2.0)
+  toml++ 3.4.0       the config file: MIT, Mark Gillard
+  SDL 3.4.18         window, sound, controllers: zlib licence, Sam Lantinga. Its
+                     ready library SDL3.dll as published by the SDL project is the
+                     only finished program part in here
+  RmlUi 6.3          the menus: MIT, Michael R. P. Ragazzon and contributors
+  FreeType 2.14.3    letters: FreeType licence or GPL-2.0, The FreeType Project
+  Dear ImGui 1.93.1  the page "Recomp Settings": MIT, Omar Cornut and contributors
+  Inter 4.1          font: SIL Open Font License 1.1, Rasmus Andersson
+  PromptFont 1.10    button signs: SIL Open Font License 1.1, Yukari Hafner
+  Vulkan headers     MIT, The Khronos Group
+
+Portions of this software are copyright (c) 2026 The FreeType Project
+(www.freetype.org). All rights reserved.
+
+The full texts lie in this folder.
