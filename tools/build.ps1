@@ -1,4 +1,4 @@
-# "2 Build the game.cmd": makes the game on this PC, out of the source in this folder and your own dump. Everything it makes lies in "build" and "game" beside the start files.
+# Makes the game on this PC, out of the source in this folder and your own dump. Everything it makes lies in "build" and "game" beside the start files.
 # It downloads nothing, installs nothing, sends nothing and needs no administrator rights.
 param([int]$Jobs = 0, [switch]$All)      # -Jobs N: so many at a time; -All: does not stop at the first error
 $ErrorActionPreference = 'Stop'
@@ -66,9 +66,7 @@ if ($bad) { Write-Host ('  ' + $bad.Count + ' files are not as they were publish
 
 Step 'Part 2 of 5: your disc'
 $gdi = Read-Disc1; Load-DiscCheck
-if (-not $gdi) { foreach ($g in (Find-Gdi (Join-Path $top 'my discs'))) { $np = Not-Pal ([DiscCheck]::Header($g)); if ($np) { Stop-Here ($np + ' Nothing was built.') } } }
-if (-not $gdi -or -not (Test-Path -LiteralPath $gdi)) { Stop-Here 'I don''t know where your disc is, or it is not there any more. Please start "1 Check my disc" first.' }
-Load-DiscCheck
+if (-not $gdi -or -not (Test-Path -LiteralPath $gdi)) { Stop-Here 'I don''t know where your disc is, or it is not there any more. Please start Shenmue.exe and choose it.' }
 $r = [DiscCheck]::Header($gdi)
 $np = Not-Pal $r; if ($np) { Stop-Here ($np + ' Nothing was built.') }
 if (-not ($r.Known -and $r.Disc -eq 1)) { Show-Disc $r; Stop-Here 'This is not the disc this project is made for (the European Shenmue, MK-5105950, version V1.001, disc 1). Nothing was built.' }
@@ -128,7 +126,7 @@ Copy-One "$build\game\shenmue-recomp.exe" "$game\shenmue-recompiled.exe"; Copy-O
 $from = "$build\game\frontend"; foreach ($f in [IO.Directory]::GetFiles($from, '*', 'AllDirectories')) { $to = "$game\frontend" + $f.Substring($from.Length); Make-Dir (Split-Path -Parent $to); Copy-One $f $to }
 Copy-One "$build\config\shenmue1.toml" "$game\config\shenmue1.toml"
 foreach ($f in "$PSScriptRoot\settings.ini", "$src\port\game\keys-remastered.txt") { $to = Join-Path "$game\data" (Split-Path -Leaf $f); if (-not (Test-Path -LiteralPath $to)) { Copy-One $f $to } }      # your own settings stay when you build again
-Copy-One "$build\play.exe" "$top\Shenmue.exe"
+try { Copy-One "$build\play.exe" "$top\Shenmue.exe" } catch { if (-not (Test-Path -LiteralPath "$top\Shenmue.exe")) { throw } }      # it is running and waits for this: then it stays, it is the same program
 Write-Host '  done. The program is not linked to any of Windows'' network libraries: it has no way to go online.'
 
 Write-Host ''

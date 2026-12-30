@@ -1,0 +1,24 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Shenmue Recompiled",
+  "repo": "Kerubu/shenmue-recomp",
+  "inputs": [
+    { "id": "disc1", "label": "Disc 1 (.gdi, PAL, MK-5105950)", "help": "Your own dump of the European disc 1, version V1.001, with all its track files beside the .gdi.", "role": "disc", "formats": [{ "type": "file", "extensions": ["gdi"] }] },
+    { "id": "disc2", "label": "Disc 2 (.gdi, PAL, MK-5105950)", "help": "Your own dump of the European disc 2. Disc 1 is enough to begin with.", "role": "disc", "optional": true, "formats": [{ "type": "file", "extensions": ["gdi"] }] },
+    { "id": "disc3", "label": "Disc 3 (.gdi, PAL, MK-5105950)", "help": "Your own dump of the European disc 3. Playing on disc 3 has not been tested yet.", "role": "disc", "optional": true, "formats": [{ "type": "file", "extensions": ["gdi"] }] }
+  ],
+  "prepare": {
+    "program": ["Shenmue.exe"],
+    "args": ["--prepare", "--disc1={input:disc1}", "--disc2={input:disc2}", "--disc3={input:disc3}"],
+    "label": "Building the game from your discs. Needs Visual Studio Community with its C++ and Clang tools.",
+    "done": ["{install}/game/shenmue-recompiled.exe"]
+  },
+  "start": { "program": ["Shenmue.exe"], "opens": "game" },
+  "saves": ["{install}/game/data/"],
+  "system": {
+    "windows": { "version": "10" },
+    "minimum": { "os": "64-bit Windows 10 or 11", "gpu": "A graphics card with Vulkan", "ram": "8 GB", "storage": "4 GB" },
+    "notes": "A pre-release for testing. Only the European (PAL) discs work. The game is built on your PC, so Visual Studio Community 2026 (free) has to be installed first, with \"Desktop development with C++\" and, under Optional, \"C++ Clang tools for Windows\"."
+  }
+}

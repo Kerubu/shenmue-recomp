@@ -50,7 +50,7 @@ if ($Check) {
 if (-not $Go) { exit 0 }
 
 $one = New-Object Threading.Mutex($false, 'Local\ShenmueRecompiledUpdate'); try { if (-not $one.WaitOne(0)) { exit 1 } } catch [Threading.AbandonedMutexException] {}
-Set-Location -LiteralPath $top; try { $Host.UI.RawUI.WindowTitle = 'Shenmue Recompiled: updating' } catch {}
+Set-Location -LiteralPath $top; [Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'; try { $Host.UI.RawUI.WindowTitle = 'Shenmue Recompiled: updating' } catch {}
 $tag = ''; $counts = $false; $moved = New-Object Collections.ArrayList; $ok = $false
 function Move-One([string]$from, [string]$to) {
     if (-not (Test-Path -LiteralPath $from)) { return }

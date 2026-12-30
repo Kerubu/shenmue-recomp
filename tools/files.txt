@@ -1,8 +1,6 @@
 # Every file as it was published: SHA-1, size, name. (This list is not in it.)
-02304ec889c59794782bef294bd57ea3df2cacfb 139 1 Check my disc.cmd
-965d23574344bf87d838b5f559451ebdddb41fc3 133 2 Build the game.cmd
-42235b38095a3358ea8c7329aa73e03d20116271 2999 docs/BUILDING.md
-dda3ecfc0d81f42e81d7ae36f591207a4035cf46 592 docs/DUMPING.md
+48759afe88a7cefc84d7e66ec803ce105c24e0b3 3379 docs/BUILDING.md
+484152b1acd714216bcfd5f4908224b5646dcd65 584 docs/DUMPING.md
 e6d349c8fbac958171c32089f7d2dbf454c26290 1083 licences/Dear ImGui.txt
 d66420ea36c8f10c289fe5965654dd71dd609a81 6912 licences/FreeType.txt
 174b037934980ddcad39144da3ce7b0f9d73546c 4380 licences/Inter.txt
@@ -15,8 +13,8 @@ fa1384807d28611b948e64a9a64fc0f62d5d1b6a 1094 licences/toml++.txt
 ad24012141ab75fdc9ec5e3241c08548f5cc8d41 1080 licences/Vulkan headers.txt
 d038188c3ab2ee98eb98bff27bd76d08fe9ec043 2529 licences/WHO MADE WHAT.txt
 3cb34cfc72e87654683f2894299adf912d14b284 17337 LICENSE
-f2efdcc67fa1bf6283e9877ef69396926c5651df 163 my discs/your dump goes here.txt
-a0692563344ad4f56acdaac56f5651d5786834e2 2765 RELEASE-NOTES.md
+09e1e029ff1b4516046b402827c0bb7402535b75 1764 recomplauncher.json
+1585ecd3ebe8ea533107094ca249ef6d17969eeb 3053 RELEASE-NOTES.md
 a0468a3d3fa1897a449e405ba3efc33a29213027 5322 source/dreamcomp/cmake/DreamcompFrontend.cmake
 dee4dbe607773876ec45f6d5c56443301f3b9484 6960 source/dreamcomp/cmake/DreamcompPort.cmake
 f7d9b812b7bc1e10639bd9459d125d7e14ebf0fe 3088 source/dreamcomp/CMakeLists.txt
@@ -1592,11 +1590,11 @@ f2960e85ab399ba023345f0c121831bdd3f9a0ff 2915 source/third-party/vulkan/vulkan/v
 8c96cd14243095fc279642906e6dc0d86757857f 1906 source/third-party/vulkan/vulkan/vulkan.h
 cd706116a531d21fddfb6952c21cdb2118e9318a 1403087 source/third-party/vulkan/vulkan/vulkan_core.h
 ff5f6a14715b84b112ec1aadc9f76a818b4f9cb8 16184 source/third-party/vulkan/vulkan/vulkan_win32.h
-221bc9b16e8817c079bb90ca34e402383f264bfd 13582 tools/build.ps1
-979a00cf89a87a56a3143d75542c5c2184e3e140 2766 tools/check-disc.ps1
-b53d5f733fdd2f445e77931d3004855d91415f6a 4700 tools/common.ps1
+e8304681f168ca24af6d91217017a1c4c0d13f4a 13534 tools/build.ps1
+cc03704f69328c2e2f121d3b41a554bc1aee0606 4705 tools/common.ps1
 6aac0d78b55ced65c3902d287a347d9352780f69 17611 tools/DiscCheck.cs
 a5b173da0fcc1aedcc2af59f79eb59946f91804e 627 tools/settings.ini
-bffe7cbb51f43db8f942b62e191db4690d6f7aa0 12313 tools/start.cpp
-aa0b39442a0f43bd77692a268e64bc75e10c223e 10789 tools/update.ps1
+276c496475b7003e11611dc40fb5f211fc11d63f 14839 tools/setup.ps1
+d1eb339648b1f3ca437e17a871d9c7803bf50f1f 14808 tools/start.cpp
+8463173485139268236b4fb469de3e44e3ca3e53 10863 tools/update.ps1
 fc93389703ce1504ae908ae39fa8dcb348504609 2449 tools/vulkan-1.def

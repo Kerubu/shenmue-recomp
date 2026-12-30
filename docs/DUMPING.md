@@ -7,5 +7,5 @@ to an SD card, with an SD adapter for the console's serial port:
 - **Dreamcast SD Rip**, with its option "GD-ROM <bin> all track", writes `disc.gdi`, `track01.bin`,
   `track02.raw`, `track03.bin` and so on.
 
-Copy the files as they are, one folder for each disc. `1 Check my disc.cmd` reads every sector's own checksum
+Copy the files as they are, one folder for each disc. `Shenmue.exe` reads every sector's own checksum
 and says whether the dump is whole. If it isn't, clean the disc and dump it again.

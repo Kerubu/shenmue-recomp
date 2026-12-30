@@ -1,4 +1,4 @@
-// "Shenmue.exe": starts the game that step 2 built (game\shenmue-recompiled.exe) with the discs of discs.ini, without a text window, and writes its log to game\last-run.log.
+// "Shenmue.exe": starts the game that was built on this PC (game\shenmue-recompiled.exe; none yet: the window that builds it, tools\setup.ps1) with the discs of discs.ini, without a text window, and writes its log to game\last-run.log.
 // It stays in the background until the game ends, because the log runs through it: the folder with your Windows user name is written as (you) in there.
 // Before that it lets tools\update.ps1 ask GitHub whether there is a newer release (auto_update = off in game\data\settings.ini: never) and, if there is one, says so and hands over to it.
 // It changes nothing outside the folder it lies in.
@@ -6,11 +6,13 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <shellapi.h>
 #include <tlhelp32.h>
 #include <fstream>
 #include <string>
 #include <vector>
 #pragma comment(lib, "user32.lib")
+#pragma comment(lib, "shell32.lib")
 #pragma comment(linker, "/SUBSYSTEM:WINDOWS")
 
 static std::wstring g_base, g_game;
@@ -83,6 +85,7 @@ static void hide(std::string& s, const std::string& what, const char* with) {
 // "auto_update = off" in the settings
 static bool update_off() {
     if (GetEnvironmentVariableW(L"SHENMUE_NO_UPDATE", nullptr, 0)) return true;
+    if (GetEnvironmentVariableW(L"RECOMPLAUNCHER", nullptr, 0)) return true;  // that launcher brings the new releases itself
     std::ifstream in(g_game + L"data\\settings.ini");
     for (std::string l; std::getline(in, l);) {
         std::string s;
@@ -110,6 +113,28 @@ static DWORD update(const wchar_t* what, DWORD ms) {
     CloseHandle(pi.hThread), CloseHandle(pi.hProcess);
     return code;
 }
+// tools\\setup.ps1: the window that asks for the dumps and builds the game, the one that shows an update, or, with --prepare, neither: then it is waited for, and its text and its code are passed on.
+static int setup(const std::wstring& what, bool wait) {
+    if (!there(g_base + L"tools\\setup.ps1")) return say(L"A part of this folder is missing (tools\\setup.ps1). Please unpack the whole download again.");
+    wchar_t sys[MAX_PATH] = {};
+    GetSystemDirectoryW(sys, MAX_PATH);
+    const std::wstring ps = std::wstring(sys) + L"\\WindowsPowerShell\\v1.0\\powershell.exe";
+    std::wstring cmd = L"\"" + ps + L"\" -NoProfile -STA -ExecutionPolicy Bypass -File \"" + g_base + L"tools\\setup.ps1\" " + what;
+    STARTUPINFOW si{};
+    si.cb = sizeof(si);
+    if (wait) {
+        si.dwFlags = STARTF_USESTDHANDLES;
+        si.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE), si.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+        for (const HANDLE h : {si.hStdOutput, si.hStdError})
+            if (h && h != INVALID_HANDLE_VALUE) SetHandleInformation(h, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT);
+    }
+    PROCESS_INFORMATION pi{};
+    if (!CreateProcessW(ps.c_str(), cmd.data(), nullptr, nullptr, wait, CREATE_NO_WINDOW, nullptr, g_base.c_str(), &si, &pi)) return say(L"Windows PowerShell could not be started. It builds the game.");
+    DWORD code = 0;
+    if (wait) WaitForSingleObject(pi.hProcess, INFINITE), GetExitCodeProcess(pi.hProcess, &code);
+    CloseHandle(pi.hThread), CloseHandle(pi.hProcess);
+    return static_cast<int>(code);
+}
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     wchar_t buf[MAX_PATH * 4];
     GetModuleFileNameW(nullptr, buf, MAX_PATH * 4);
@@ -128,16 +153,29 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         CloseHandle(h);
         if (w == WAIT_TIMEOUT) return say(L"The update is still going on. The game starts by itself when it is done.");
     }
-    if (!there(exe)) return say(L"The game is not built yet. Please start \"2 Build the game\" first.");
+    // "Shenmue.exe" --prepare --disc1 FILE.gdi [--disc2 ...] [--disc3 ...] : builds without a window and without a question; lines "progress 0.42 what it does", ends with 0 when the game is ready
+    {
+        int n = 0;
+        wchar_t** const a = CommandLineToArgvW(GetCommandLineW(), &n);
+        std::wstring to;
+        for (int i = 1; a && i < n; ++i) {
+            const std::wstring s = a[i];
+            if (s == L"--prepare") to = L"-Prepare" + to;
+            else if (s.size() > 8 && s[7] == L'=' && s[6] >= L'1' && s[6] <= L'3' && s.rfind(L"--disc", 0) == 0 && s.find(L'"') == std::wstring::npos) to += L" -Disc" + s.substr(6, 1) + L" \"" + s.substr(8) + L"\"";
+            else if ((s == L"--disc1" || s == L"--disc2" || s == L"--disc3") && i + 1 < n && !wcschr(a[i + 1], L'"')) to += L" -Disc" + s.substr(6) + L" \"" + a[i + 1] + L"\"", ++i;
+        }
+        LocalFree(a);
+        if (to.rfind(L"-Prepare", 0) == 0) return setup(to, true);
+    }
+    if (!there(exe)) return setup(L"", false);
     for (const auto& f : {g_game + L"SDL3.dll", g_game + L"config\\shenmue1.toml", g_game + L"frontend", g_game + L"data"})
-        if (!there(f)) return say(L"Something of the game is missing:\n" + f + L"\nPlease start \"2 Build the game\" again.");
+        if (!there(f)) return setup(L"", false);
     const std::wstring disc = disc1();
-    if (disc.empty()) return say(L"I don't know yet where your disc is. Please start \"1 Check my disc\" first.");
-    if (!there(disc.rfind(L"..\\", 0) == 0 ? g_base + disc.substr(3) : disc)) return say(L"Your disc is not where it was. Please start \"1 Check my disc\" again.");
+    if (disc.empty() || !there(disc.rfind(L"..\\", 0) == 0 ? g_base + disc.substr(3) : disc)) return setup(L"", false);  // it was moved: asks again
     if (const auto name = open_already(); !name.empty()) return say(L"Another Shenmue program is open (" + name + L").\nPlease close it first, then start this again.");
     if (there(g_base + L"tools\\update.ps1") && !update_off() && update(L"-Check", 7000) == 10) {
         say(L"A new update is available, I will now update myself.");
-        if (update(L"-Go", 0)) return 0;  // it starts this again when it is done
+        if (!setup(L"-Update", false)) return 0;  // it starts this again when it is done
     }
     // What the last start left behind (its log, the pictures of F12) goes into a folder of its own, named after the time it ended.
     WIN32_FILE_ATTRIBUTE_DATA old{};

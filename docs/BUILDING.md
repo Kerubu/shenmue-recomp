@@ -15,20 +15,28 @@ The short way is in the [README](../README.md).
 
 ## Building it
 
-1. Download this repository into a folder with a short, plain path, for example `C:\Shenmue`.
-2. Put your dump into the folder `my discs`: the `.gdi` file with all its track files, every disc in
-   a folder of its own.
-3. Double-click **`1 Check my disc.cmd`**. It says which disc it is and whether the dump is whole. It
-   changes nothing in your dump. With an American or Japanese disc it stops here and says so.
-4. Double-click **`2 Build the game.cmd`**. It reads the game's programs out of your dump, translates
-   them and builds. A fast PC needs a few minutes, an old laptop up to half an hour.
-5. Start **`Shenmue.exe`**.
-   The first start makes `Shenmue.ico` beside it, the window's icon, out of your own disc.
-   Put a picture of your own there under that name if you like: it is never written over.
+`Shenmue.exe` opens a window as long as the game is not built:
 
-The two `.cmd` files and everything in `tools` are plain text. The two steps download nothing, install
-nothing, send nothing and need no administrator rights. The game itself has no way to go online:
-**Shenmue Passport and its online part are not in this version.**
+1. Choose the `.gdi` file of each disc. The discs can lie anywhere on your PC. The window reads every
+   sector's own checksum and says whether the dump is whole. It changes nothing in your dump. An American or
+   Japanese disc is refused, and nothing is built from it.
+2. Press Start. It reads the game's programs out of your dump, translates them and builds
+   (`tools\build.ps1`), into the folders `build` and `game` beside it. It downloads nothing, sends nothing
+   and needs no administrator rights.
+3. The game starts. The first start makes `Shenmue.ico`, the window's icon, out of your own disc. Put a
+   picture of your own there under that name if you like: it is never written over.
+
+The game itself has no way to go online: **Shenmue Passport and its online part are not in this version.**
+
+`Shenmue.exe` is made from `tools\start.cpp` and everything else in `tools` is plain text. If you took the
+source instead of the release's zip, there is no `Shenmue.exe` yet: this opens the same window.
+
+    powershell -ExecutionPolicy Bypass -STA -File tools\setup.ps1
+
+Without a window, for launchers and scripts (lines such as `progress 0.42 Building the game`, exit code 0 when the
+game is ready):
+
+    Shenmue.exe --prepare "--disc1=D:\dumps\disc 1\disc.gdi" "--disc2=..." "--disc3=..."
 
 ## Updates
 
@@ -41,13 +49,14 @@ minutes. Only then does it take the place of your version, which is kept in the 
 - Your discs, memory card, settings, soundtrack and recordings are not touched.
 - If anything goes wrong, or without internet, your version stays and starts as always.
 - Files in `source` and `tools` that you changed yourself go to `version before` too.
+- Started by RecompLauncher, it does not update itself: the launcher does that.
 - To switch it off: `auto_update = off` in `game\data\settings.ini`.
 
 ## Discs 2 and 3
 
-Put them into `my discs` too and double-click `1 Check my disc.cmd` again. The game then changes discs by itself. At the end of a
-disc it makes a save of its own for that, `game\data\start-of-disc-2.bin`; your memory card changes only
-when you save. Disc 3 has not been tested.
+You can choose them at the first start, or later: delete `discs.ini` and start `Shenmue.exe` again. The game
+changes discs by itself. At the end of a disc it makes a save of its own for that,
+`game\data\start-of-disc-2.bin`; your memory card changes only when you save. Disc 3 has not been tested.
 
 ## If the build stops
 

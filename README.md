@@ -2,11 +2,11 @@
 
 **PRE-RELEASE PLAY TEST**
 
-Version 0.1.0. This is a temporary README; a fuller one comes with a later release.
+This is a temporary README; a fuller one comes with a later release.
 
 An unofficial fan project: a native Windows port of **Shenmue** for the Dreamcast. Your own PC translates
 the programs on **your own disc** into a Windows program, with widescreen, 60 pictures a second and higher
-resolutions. No game files are in this repository, and no ready program is offered.
+resolutions. No game files are in this repository or in the download.
 
 🟡 PAL · 🔴 NTSC-U · 🔴 NTSC-J
 
@@ -22,16 +22,19 @@ What it offers and what is still open: [RELEASE-NOTES.md](RELEASE-NOTES.md).
 - 64-bit Windows 10 or 11, a graphics card with Vulkan, 8 GB of memory and about 4 GB of free space.
 - Your own **European (PAL)** Shenmue discs (MK-5105950, V1.001), dumped as `.gdi` with all track files:
   [how to dump them](docs/DUMPING.md). Disc 1 is enough to begin with.
-- Visual Studio Community 2026 with "Desktop development with C++" and "C++ Clang tools for Windows".
+- Visual Studio Community 2026 (free) with "Desktop development with C++" and, under "Optional", "C++ Clang
+  tools for Windows".
 
-## Building it
+## Starting
 
-1. Download this repository into a short, plain folder such as `C:\Shenmue`, and put your dumps into
-   `my discs`, each disc in a folder of its own. Double-click **`1 Check my disc.cmd`**.
-2. Double-click **`2 Build the game.cmd`**. A fast PC needs a few minutes, an old laptop up to half an hour.
-3. Start **`Shenmue.exe`**.
+1. Download `Shenmue-Recompiled-v0.1.0-windows-x64.zip` from this page's **Releases** and unpack it into a
+   short, plain folder such as `C:\Shenmue`.
+2. Start **`Shenmue.exe`**, choose your dumps and press Start. It builds the game from them once: a few
+   minutes on a fast PC, up to half an hour on an old laptop.
+3. From then on `Shenmue.exe` starts the game at once.
 
-More about each step: [docs/BUILDING.md](docs/BUILDING.md).
+Windows may say that it does not know the publisher: the program is not signed. It holds none of the game's
+code. More about each step: [docs/BUILDING.md](docs/BUILDING.md).
 
 ## While you play
 
@@ -57,7 +60,7 @@ stay. To switch it off: `auto_update = off` in `game\data\settings.ini`. The gam
 ## Reporting a problem
 
 Open an issue here on GitHub: what happened, where in the game, and a screenshot. **Never post game files,
-the built program, save states or generated code**, so nothing out of `my discs`, `build` or `game` but that
+the built program, save states or generated code**, so nothing out of `build` or `game` but that
 screenshot.
 
 ## Credits and licence

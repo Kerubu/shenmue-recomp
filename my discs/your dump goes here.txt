@@ -1,2 +1,0 @@
-Your own dump of the European (PAL) Shenmue goes here: the .gdi file with all its track files. A folder of its own for every disc.
-Then start "1 Check my disc".

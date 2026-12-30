@@ -1,6 +1,5 @@
 # NO GAME DATA IN THIS REPOSITORY, EVER. What comes out of a disc, and what is built out of it, stays on the player's PC.
-/my discs/*
-!/my discs/your dump goes here.txt
+/my discs/
 /build/
 /game/
 /new/

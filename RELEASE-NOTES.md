@@ -18,6 +18,8 @@ An unofficial fan project, for Windows.
 - **The left stick walks and the right stick looks around**, or the original layout.
 - **Your own soundtrack files** in place of the console's music, if you own the two albums. The README
   says how to name them. No music is included.
+- **One `Shenmue.exe`.** At the first start it asks for your dumps and builds the game; after that it starts
+  the game.
 - **Updates itself.** When there is a newer release, the game says so at the start, loads its source
   and builds it from your own disc. Saves and settings stay, and the version before is kept.
 
@@ -37,6 +39,8 @@ of disc 2 and all of disc 3 are untested.
 ## Issues and unfinished parts
 
 - Windows only for now.
+- **Visual Studio Community** (free) has to be on the PC, because the game is built there.
+- Windows may warn about an unknown publisher: `Shenmue.exe` is not signed.
 - **Discs:** changing from disc 2 to disc 3 is untested.
 - **60 pictures a second:** some moments still fall back to 30. The fight in the dojo in the opening can
   drop below 60. The notebook still moves at 30.

@@ -45,7 +45,7 @@ function Show-Disc($r) {
 # discs.ini in the main folder: the start program takes disc 1 from it, and the game finds discs 2 and 3 in it when it asks for them. A dump inside this folder is written as a way from here.
 function Save-Discs($good) {
     $home0 = Split-Path -Parent $PSScriptRoot
-    $t = @('; Where your discs are. Written by "1 Check my disc"; start that again when you move them.')
+    $t = @('; Where your discs are. Written by Shenmue.exe; it asks again when they are not there any more.')
     foreach ($n in ($good.Keys | Sort-Object)) {
         $p = $good[$n]; if ($p.StartsWith($home0 + '\', [StringComparison]::OrdinalIgnoreCase)) { $p = $p.Substring($home0.Length + 1) }
         $t += "[disc $n]"; $t += "Disc=$n"; $t += "GDI=$p"
