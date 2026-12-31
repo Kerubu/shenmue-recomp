@@ -10,6 +10,7 @@
 #include <tlhelp32.h>
 #include <fstream>
 #include <string>
+#include <utility>
 #include <vector>
 #pragma comment(lib, "user32.lib")
 #pragma comment(lib, "shell32.lib")
@@ -135,6 +136,30 @@ static int setup(const std::wstring& what, bool wait) {
     CloseHandle(pi.hThread), CloseHandle(pi.hProcess);
     return static_cast<int>(code);
 }
+// The first start of all: shall the picture fit the screen? The answer goes into game\data\settings.ini, where "Recomp Settings" changes it later.
+static void first_start() {
+    if (there(g_game + L"last-run.log") || there(g_game + L"earlier starts")) return;
+    wchar_t test[8] = {};
+    bool yes = false;
+    if (GetEnvironmentVariableW(L"SHENMUE_FIRST_TEST", test, 8)) yes = test[0] == L'y';
+    else if (GetEnvironmentVariableW(L"DREAM_NO_DIALOGS", nullptr, 0)) return;
+    else yes = MessageBoxW(nullptr, L"This is your first time launching Shenmue Recompiled.\nWould you like to set the graphics to match your display output?", L"Shenmue Recompiled", MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND) == IDYES;
+    const bool broad = GetSystemMetrics(SM_CXSCREEN) * 2 >= GetSystemMetrics(SM_CYSCREEN) * 3;  // a 4:3 or 5:4 screen keeps the original shape
+    const std::vector<std::pair<std::string, std::string>> set = {{"scale", yes ? "window" : "1"}, {"fullscreen", yes ? "true" : "false"}, {"aspect", yes && broad ? "16:9" : "original"}, {"cutscenes", yes ? "wide" : "4:3"}, {"half_step", "on"}};
+    std::string out;
+    {
+        std::ifstream in(g_game + L"data\\settings.ini");
+        if (!in) return;
+        for (std::string l; std::getline(in, l);) {
+            if (!l.empty() && l.back() == '\r') l.pop_back();
+            bool ours = false;
+            for (const auto& [k, v] : set) ours = ours || (l.rfind(k, 0) == 0 && l.find_first_not_of(' ', k.size()) == l.find('='));
+            if (!ours) out += l + "\n";
+        }
+    }
+    for (const auto& [k, v] : set) out += k + " = " + v + "\n";
+    std::ofstream(g_game + L"data\\settings.ini", std::ios::binary | std::ios::trunc) << out;
+}
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     wchar_t buf[MAX_PATH * 4];
     GetModuleFileNameW(nullptr, buf, MAX_PATH * 4);
@@ -177,6 +202,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         say(L"A new update is available, I will now update myself.");
         if (!setup(L"-Update", false)) return 0;  // it starts this again when it is done
     }
+    first_start();
     // What the last start left behind (its log, the pictures of F12) goes into a folder of its own, named after the time it ended.
     WIN32_FILE_ATTRIBUTE_DATA old{};
     if (GetFileAttributesExW((g_game + L"last-run.log").c_str(), GetFileExInfoStandard, &old)) {
@@ -195,13 +221,14 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
             FindClose(h);
         }
     }
-    // Everything it uses lies in this folder and is named as seen from `game`: settings, card and recordings in game\data, your own soundtrack files, if you have any, in `soundtrack`.
+    // Everything it uses lies in this folder and is named as seen from `game`: settings, card and recordings in game\data, your own soundtrack files, if you have any, in `audio`.
     SetEnvironmentVariableW(L"DREAM_S1_ICON_FILE", (g_base + L"Shenmue.ico").c_str());  // the window's icon: made once out of your own disc, never written over, so you can put your own there
     SetEnvironmentVariableW(L"DREAM_DATA_DIR", L"data");
     SetEnvironmentVariableW(L"DREAM_RECORD_INPUT_DIR", L"data\\recordings");
     SetEnvironmentVariableW(L"DREAM_DEVINTERP_HANDOVER", L"0c03a080,0c0efe40");
     std::wstring cmd = L"\"" + exe + L"\" --window --config config\\shenmue1.toml --disc \"" + disc + L"\" --vmu data\\card.bin --bindings data\\keys-remastered.txt";
-    if (there(g_base + L"soundtrack")) cmd += L" --music ..\\soundtrack";
+    if (there(g_base + L"audio")) cmd += L" --music ..\\audio";
+    else if (there(g_base + L"soundtrack")) cmd += L" --music ..\\soundtrack";  // its name in the first version
     SECURITY_ATTRIBUTES can_go_on{sizeof(can_go_on), nullptr, TRUE};
     HANDLE from = nullptr, to = nullptr;
     if (!CreatePipe(&from, &to, &can_go_on, 1 << 16)) return say(L"The game could not be started (no pipe for its log).");

@@ -61,6 +61,7 @@ struct PortInfo {
     bool widescreen_anamorphic = true;
     float max_aspect = 32.0f / 9.0f;
     bool wide_by_default = true;  // false: without a line `aspect` in the settings the picture stays 4:3
+    bool menu_over_game = true;   // false: no key and no button opens the menu over the running game; pages the port opens itself stay
     bool menu_on_tab = false;     // the menu over the running game opens and closes with Tab; Escape alone opens nothing then
 
     // Widescreen HUD correction (anamorphic ports). The game draws its 2D HUD in 640x480 screen

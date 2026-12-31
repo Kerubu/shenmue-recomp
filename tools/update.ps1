@@ -103,7 +103,7 @@ try {
     Write-Host '  it runs'
     # into place: every file or folder by a move, and back again if one of them can not be moved
     Drop $old
-    $list = @(Get-ChildItem -LiteralPath $new -Force | Where-Object { $_.Name -notin 'my discs', 'soundtrack', 'game', 'build', 'discs.ini', 'build-report.txt', 'Shenmue.ico' } | ForEach-Object { $_.Name }) + @(Get-ChildItem -LiteralPath (Join-Path $new 'game') -Force | Where-Object { $_.Name -notin 'data', 'last-run.log', 'start-said.txt' } | ForEach-Object { 'game\' + $_.Name })
+    $list = @(Get-ChildItem -LiteralPath $new -Force | Where-Object { $_.Name -notin 'my discs', 'audio', 'soundtrack', 'game', 'build', 'discs.ini', 'build-report.txt', 'Shenmue.ico' } | ForEach-Object { $_.Name }) + @(Get-ChildItem -LiteralPath (Join-Path $new 'game') -Force | Where-Object { $_.Name -notin 'data', 'last-run.log', 'start-said.txt' } | ForEach-Object { 'game\' + $_.Name })
     if (Test-Path -LiteralPath (Join-Path $top 'music-map.ini')) { $list = $list | Where-Object { $_ -ne 'music-map.ini' } }      # you may have changed it: yours stays
     foreach ($x in $list) {
         Move-One (Join-Path $top $x) (Join-Path $old $x); Move-One (Join-Path $new $x) (Join-Path $top $x)

@@ -56,18 +56,19 @@ $script:good = @{}; $script:busy = 0; $script:queue = New-Object Collections.Que
 
 $f = New-Object Windows.Forms.Form
 $f.SuspendLayout()
-$f.Text = 'Shenmue Recompiled'; $f.Font = New-Object Drawing.Font('Segoe UI', 9); $f.AutoScaleDimensions = New-Object Drawing.SizeF(96, 96); $f.AutoScaleMode = 'Dpi'
-$f.ClientSize = New-Object Drawing.Size(620, 452); $f.FormBorderStyle = 'FixedDialog'; $f.MaximizeBox = $false; $f.StartPosition = 'CenterScreen'; $f.BackColor = [Drawing.Color]::White
+$f.Text = 'Shenmue Recompiled'; $f.Font = New-Object Drawing.Font('Segoe UI', 9); $f.AutoScaleMode = 'None'
+$g = $f.CreateGraphics(); $script:big = $g.DpiX / 96; $g.Dispose(); $script:pt = 1; if ($env:SHENMUE_SETUP_BIG) { $script:pt = [double]$env:SHENMUE_SETUP_BIG / $script:big; $script:big = [double]$env:SHENMUE_SETUP_BIG; $f.Font = New-Object Drawing.Font('Segoe UI', (9 * $script:pt)) }; function Px([double]$v) { return [int][Math]::Round($v * $script:big) }      # the sizes below are for a screen at 100 %
+$f.ClientSize = New-Object Drawing.Size((Px 620), (Px 452)); $f.FormBorderStyle = 'FixedDialog'; $f.MaximizeBox = $false; $f.StartPosition = 'CenterScreen'; $f.BackColor = [Drawing.Color]::White
 $ico = Join-Path $top 'Shenmue.ico'; if (Test-Path -LiteralPath $ico) { try { $f.Icon = New-Object Drawing.Icon($ico) } catch {} }
-function Put($c, [int]$x, [int]$y, [int]$w, [int]$h, [string]$t) { $c.Location = New-Object Drawing.Point($x, $y); $c.Size = New-Object Drawing.Size($w, $h); $c.Text = $t; $f.Controls.Add($c); return $c }
-$l = Put (New-Object Windows.Forms.Label) 20 16 580 24 'Please select your game dumps. They must be in the .gdi format.'; $l.Font = New-Object Drawing.Font('Segoe UI', 11)
+function Put($c, [int]$x, [int]$y, [int]$w, [int]$h, [string]$t) { $c.Location = New-Object Drawing.Point((Px $x), (Px $y)); $c.Size = New-Object Drawing.Size((Px $w), (Px $h)); $c.Text = $t; $f.Controls.Add($c); return $c }
+$l = Put (New-Object Windows.Forms.Label) 20 16 580 24 'Please select your game dumps. They must be in the .gdi format.'; $l.Font = New-Object Drawing.Font('Segoe UI', (11 * $script:pt))
 [void](Put (New-Object Windows.Forms.Label) 20 44 580 20 'Shenmue Recompiled does not come with the game files. You must dump your own discs.')
 [void](Put (New-Object Windows.Forms.Label) 20 70 580 20 'Supported disc version: PAL (MK-5105950)')
-$path = @{}; $state = @{}; $pick = @{}
+$path = @{}; $file = @{}; $state = @{}; $pick = @{}
 foreach ($n in 1, 2, 3) {
     $y = 104 + ($n - 1) * 62
     $t = 'Disc ' + $n; $l = Put (New-Object Windows.Forms.Label) 20 ($y + 4) 50 20 $t
-    $path[$n] = Put (New-Object Windows.Forms.TextBox) 74 $y 420 24 ''; $path[$n].ReadOnly = $true
+    $path[$n] = Put (New-Object Windows.Forms.Label) 74 $y 420 24 ''; $path[$n].BorderStyle = 'FixedSingle'; $path[$n].BackColor = [Drawing.Color]::FromArgb(245, 245, 245); $path[$n].TextAlign = 'MiddleLeft'; $path[$n].UseMnemonic = $false; $path[$n].AutoEllipsis = $true
     $pick[$n] = Put (New-Object Windows.Forms.Button) 504 ($y - 1) 96 27 'Choose...'; $pick[$n].Tag = $n
     $t = 'You can add this disc later.'; if ($n -eq 1) { $t = 'Needed to begin.' }
     $state[$n] = Put (New-Object Windows.Forms.Label) 74 ($y + 28) 526 20 $t; $state[$n].ForeColor = $grey
@@ -81,17 +82,18 @@ $no = Put (New-Object Windows.Forms.Button) 508 402 92 32 'Cancel'
 $f.AcceptButton = $go; $f.CancelButton = $no
 if ($Update) {      # only the text and the bar
     foreach ($c in @($f.Controls)) { if ($c -ne $msg -and $c -ne $bar) { $c.Visible = $false } }
-    $f.ClientSize = New-Object Drawing.Size(620, 120); $msg.Top = 20; $bar.Top = 84
+    $f.ClientSize = New-Object Drawing.Size((Px 620), (Px 120)); $msg.Top = Px 20; $bar.Top = Px 84
     $msg.Text = 'Shenmue Recompiled is updating itself. This takes a few minutes. Your saves and settings stay, and the game starts when it is done.'
 }
 $f.ResumeLayout($false); $f.PerformLayout()
 
 function Fold([string]$t) { $o = ''; $k = 0; foreach ($w in $t.Split(' ')) { if ($k -and $k + $w.Length -gt 84) { $o += "`r`n"; $k = 0 } elseif ($k) { $o += ' ' }; $o += $w; $k += $w.Length + 1 }; return $o }      # lines that fit at every size of the screen's letters
+function Short([string]$p, [int]$w) { $t = $p; $k = 0; while ([Windows.Forms.TextRenderer]::MeasureText($t, $f.Font).Width -gt $w -and $k -lt $p.Length) { $k++; $t = "...$($p.Substring($k))" }; return $t }      # the end of a path says more than its beginning
 function Say([string]$t, $c = [Drawing.Color]::Black) { $msg.ForeColor = $c; $msg.Text = Fold $t }
 function Buttons { $idle = -not $script:building; foreach ($n in 1, 2, 3) { $pick[$n].Enabled = $idle }; $go.Enabled = $idle -and -not $script:busy -and $script:queue.Count -eq 0 -and $script:good.ContainsKey(1) }
 function Invalid([int]$n, [string]$why) { $state[$n].ForeColor = $red; $state[$n].Text = 'Invalid GDI files! ' + $why; $script:good.Remove($n) }
 function Choose([int]$n, [string]$gdi) {      # a quick look at the disc's header; the whole dump is read after that, one at a time
-    $path[$n].Text = $gdi; $path[$n].SelectionStart = $gdi.Length; $path[$n].ScrollToCaret(); $script:good.Remove($n); $state[$n].ForeColor = $grey; $state[$n].Text = 'Waiting...'
+    $file[$n] = $gdi; $path[$n].Text = Short $gdi ($path[$n].Width - (Px 12)); $script:good.Remove($n); $state[$n].ForeColor = $grey; $state[$n].Text = 'Waiting...'
     try { $r = [DiscCheck]::Header($gdi) } catch { Invalid $n 'Please select the correct .gdi or re-dump your disc.'; Buttons; return }
     if ($r.Product -and $r.Region -notmatch 'E') { Invalid $n 'This is an American or Japanese disc. Only PAL works for now.' }
     elseif (-not $r.Known) { Invalid $n 'Please select the correct .gdi or re-dump your disc.' }
@@ -113,10 +115,11 @@ $f.Add_FormClosing({ param($s, $e)
 $go.Add_Click({
     $bad = Bad-Place $top; if ($bad) { Say $bad $red; return }
     try { Save-Discs $script:good } catch { Say ('This folder can not be written to. Please move it, for example to C:\Shenmue. ' + $_.Exception.Message) $red; return }
-    $script:building = $true; $script:tail = @(); $tool.Visible = $false; $bar.Value = 0; Buttons; Say 'Building the game. You can use your PC meanwhile.'
+    $script:building = $true; $script:tail = @(); $tool.Visible = $false; $bar.Value = 0; $bar.Style = 'Marquee'; Buttons; Say 'Getting ready to build the game. You can use your PC meanwhile.'
     [Beside]::Build((Join-Path $PSHOME 'powershell.exe'), (Join-Path $PSScriptRoot 'build.ps1'), '', $top)
 })
-function Picture([string]$name) { if ($env:SHENMUE_SETUP_TEST) { $b = New-Object Drawing.Bitmap($f.Width, $f.Height); $f.DrawToBitmap($b, (New-Object Drawing.Rectangle(0, 0, $f.Width, $f.Height))); $b.Save((Join-Path $top "setup-$name.png")); $b.Dispose() } }
+function Picture([string]$name) { if ($env:SHENMUE_SETUP_TEST) { $b = New-Object Drawing.Bitmap($f.Width, $f.Height); $f.DrawToBitmap($b, (New-Object Drawing.Rectangle(0, 0, $f.Width, $f.Height))); $b.Save((Join-Path $top "setup-$name.png")); $b.Dispose()
+    $v = @($f.Controls | Where-Object { $_.Visible }); $o = @("$($f.ClientSize) at $script:big"); foreach ($i in $v) { if (-not $f.ClientRectangle.Contains($i.Bounds)) { $o += "outside: $($i.Text)" }; foreach ($j in $v) { if ($v.IndexOf($i) -lt $v.IndexOf($j) -and $i.Bounds.IntersectsWith($j.Bounds)) { $o += "over each other: $($i.Text) $($i.Bounds) / $($j.Text) $($j.Bounds)" } } }; [IO.File]::WriteAllLines((Join-Path $top "setup-$name.txt"), [string[]]$o) } }
 
 Say $msg.Text
 $clock = New-Object Windows.Forms.Timer; $clock.Interval = 200
@@ -124,15 +127,15 @@ $clock.Add_Tick({
     if ($script:busy) {
         $n = $script:busy; $r = [Beside]::Found; $x = [Beside]::Fault
         if ($r -or $x) {
-            $script:busy = 0
+            $script:busy = 0; $bar.Value = 0
             if ($r -and $r.Known -and $r.Whole) { $script:good[$n] = $r.Gdi; $state[$n].ForeColor = $green; $state[$n].Text = 'Valid PAL GDI files!' } else { Invalid $n 'Please select the correct .gdi or re-dump your disc.' }
             Buttons
-        } else { $state[$n].Text = 'Checking the dump: ' + [Beside]::Percent + ' %' }
-    } elseif ($script:queue.Count) { $q = $script:queue.Dequeue(); if ($path[$q[0]].Text -eq $q[1]) { $script:busy = $q[0]; [Beside]::Check($q[1]) }; Buttons }
+        } else { $state[$n].Text = 'Checking the dump: ' + [Beside]::Percent + ' %'; $bar.Value = [Math]::Min(100, [Math]::Max(0, [Beside]::Percent)) }
+    } elseif ($script:queue.Count) { $q = $script:queue.Dequeue(); if ($file[$q[0]] -eq $q[1]) { $script:busy = $q[0]; [Beside]::Check($q[1]) }; Buttons }
     if ($script:building) {
         $s = ''
         while ([Beside]::Said.TryDequeue([ref]$s)) {
-            if ($s -match '(\d+) of (\d+) parts') { $bar.Value = [Math]::Min(100, 5 + [int](95 * [int]$Matches[1] / [int]$Matches[2])); Say ($(if ($Update) { 'Building the new version: ' } else { 'Building the game: ' }) + $Matches[1] + ' of ' + $Matches[2] + ' parts. You can use your PC meanwhile.') }
+            if ($s -match '(\d+) of (\d+) parts') { $bar.Style = 'Blocks'; $bar.Value = [Math]::Min(100, 5 + [int](95 * [int]$Matches[1] / [int]$Matches[2])); Say ($(if ($Update) { 'Building the new version: ' } else { 'Building the game: ' }) + $Matches[1] + ' of ' + $Matches[2] + ' parts. You can use your PC meanwhile.') }
             elseif ($s -match '^Part (\d) of 5') { $bar.Value = [Math]::Max($bar.Value, [int]$Matches[1]); $script:tail = @() }
             elseif ($Update -and $s -match 'did not work') { Say ($s.Trim() + ' Your version stays as it is and starts now.') $red }
             elseif ($s.Trim()) { $script:tail = @($script:tail + $s.Trim() | Select-Object -Last 6) }
@@ -147,13 +150,13 @@ $clock.Add_Tick({
             }
             $w = @($script:tail | Where-Object { $_ -notmatch 'build-report' }); $t = 'The build stopped.'; if ($w) { $t = $w[-1] }
             if ($t -match 'Visual Studio') { $tool.Visible = $true; $t = 'Visual Studio Community (free) is needed, with "Desktop development with C++" and, under Optional, "C++ Clang tools for Windows". Install it or change it in the Visual Studio Installer, then press Start again.' } else { $t += ' More about it is in build-report.txt.' }
-            Say $t $red; $bar.Value = 0; Buttons; Picture 'stopped'; if ($env:SHENMUE_SETUP_TEST) { $f.Close() }
+            Say $t $red; $bar.Style = 'Blocks'; $bar.Value = 0; Buttons; Picture 'stopped'; if ($env:SHENMUE_SETUP_TEST) { $f.Close() }
         }
     }
     if ($env:SHENMUE_SETUP_TEST -and -not $script:building -and -not $script:busy -and -not $script:queue.Count) { Picture 'checked'; if ($go.Enabled) { $go.PerformClick() } else { $f.Close() } }
 })
 $f.Add_Shown({
-    if ($Update) { $script:building = $true; [Beside]::Build((Join-Path $PSHOME 'powershell.exe'), (Join-Path $PSScriptRoot 'update.ps1'), '-Go', $top) }
+    if ($Update) { $bar.Style = 'Marquee'; $script:building = $true; [Beside]::Build((Join-Path $PSHOME 'powershell.exe'), (Join-Path $PSScriptRoot 'update.ps1'), '-Go', $top) }
     elseif ($env:SHENMUE_SETUP_TEST) { Picture 'first'; $n = 0; foreach ($p in $env:SHENMUE_SETUP_TEST.Split('|')) { $n++; if ($p) { Choose $n $p } } }      # testing: the dumps as if chosen by hand
     else {
         $n = 0; $ini = Join-Path $top 'discs.ini'      # what was chosen before

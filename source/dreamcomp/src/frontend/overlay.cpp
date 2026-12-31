@@ -989,6 +989,8 @@ struct Overlay::Impl {
             return true;
         }
         if (!open.load()) {
+            if (port() && !port()->menu_over_game)
+                return false;
             const bool esc = tab || (!(port() && port()->menu_on_tab) && ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_ESCAPE &&
                                      !ev.key.repeat);
             const bool select = ev.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN &&

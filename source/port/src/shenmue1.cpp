@@ -3171,6 +3171,7 @@ const dreamcomp::PortInfo kInfo = [] {
     p.widescreen = wide_view;
     p.max_aspect = 16.0f / 9.0f;
     p.wide_by_default = false;  // only with a line of its own in the settings (aspect = 16:9)
+    p.menu_over_game = std::getenv("DREAM_S1_DEBUG_KEYS") != nullptr;   // only with --debug-keys: everything a player needs is in "Recomp Settings" on the game's Options page
     p.menu_on_tab = true;       // Escape is left free: it is to be the B button in the game's own menus
     p.on_vblank = on_vblank;
     p.on_state = port_state;

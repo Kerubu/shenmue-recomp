@@ -14,7 +14,7 @@ ad24012141ab75fdc9ec5e3241c08548f5cc8d41 1080 licences/Vulkan headers.txt
 d038188c3ab2ee98eb98bff27bd76d08fe9ec043 2529 licences/WHO MADE WHAT.txt
 3cb34cfc72e87654683f2894299adf912d14b284 17337 LICENSE
 09e1e029ff1b4516046b402827c0bb7402535b75 1764 recomplauncher.json
-4c20b55c2357827ff48b424acbb7a8f20dae97c9 3012 RELEASE-NOTES.md
+cbe27499f08d3389018de9351279d4274d7ee863 3973 RELEASE-NOTES.md
 a0468a3d3fa1897a449e405ba3efc33a29213027 5322 source/dreamcomp/cmake/DreamcompFrontend.cmake
 dee4dbe607773876ec45f6d5c56443301f3b9484 6960 source/dreamcomp/cmake/DreamcompPort.cmake
 f7d9b812b7bc1e10639bd9459d125d7e14ebf0fe 3088 source/dreamcomp/CMakeLists.txt
@@ -267,7 +267,7 @@ c7724136c894eebb6972eb8410bb9714ded60927 500 source/dreamcomp/frontend/launcher.
 f8b25ae8f396ade17812b04a9ad99f0ed134b92c 2630 source/dreamcomp/include/dreamcomp/hook.h
 ca6c3741c1284746ac197deae9c47c034ddf000d 5079 source/dreamcomp/include/dreamcomp/hud.h
 920baa3a7447d953f734fdcede4d3bb59cc99931 2710 source/dreamcomp/include/dreamcomp/idle.h
-178a28871c9eabb6615c5dcd3a3ff5dbdf883136 7682 source/dreamcomp/include/dreamcomp/port.h
+75f8cde1f247f3a3c2f70cb30ac9a6ee8e375eeb 7818 source/dreamcomp/include/dreamcomp/port.h
 86c886e3ee712c93e03fe66783293c30763de537 1720 source/dreamcomp/include/dreamcomp/setting_rows.h
 7c481f663ddfb6845e3d1c8cd3232ee92a5d155c 1748 source/dreamcomp/include/dreamcomp/settings.h
 f9ed21cb160dc3299d8af2050e28bd352f39ef9c 1109 source/dreamcomp/include/dreamcomp/sharp2d.h
@@ -283,7 +283,7 @@ eae332a486b06a21bc5674fb342e24a3e7d66538 15767 source/dreamcomp/src/frontend/lau
 7dc6742e9c1ed2f8d2e84216797ab8eff3ba204e 302 source/dreamcomp/src/frontend/marks.h
 17ffcbd187f3bc81214f2b23009e6175ee81591d 76969 source/dreamcomp/src/frontend/menu_ui.cpp
 2f1ec9f13b9199b30dabb02933a2deb1d45c5623 8345 source/dreamcomp/src/frontend/menu_ui.h
-bdf9e3273d8e5a50712c5d85c81ebc60283304f2 49646 source/dreamcomp/src/frontend/overlay.cpp
+cd6d9ff7b7908727ec368cd31d6ce7f337ad2da2 49727 source/dreamcomp/src/frontend/overlay.cpp
 e38ed7958aee715a88c44979052add3d1851ec1b 32303 source/dreamcomp/src/frontend/recomp_menu.cpp
 5390a7b0eee5cfb895b43dc1d841a1ff43c80237 4101 source/dreamcomp/src/frontend/recomp_menu.h
 47e143a398f89673b688848ca2606b9b4b363527 1735 source/dreamcomp/src/frontend/sdl_image_shim.cpp
@@ -312,8 +312,8 @@ c764e34a82cbe39fbe430b0396601606839c87a7 979 source/port/game/keys-remastered.tx
 0f8bc78aa217f58ea432ce9c9b76a082b1061ae0 34421 source/port/game/shenmue1.toml
 3cb34cfc72e87654683f2894299adf912d14b284 17337 source/port/LICENSE
 d2fca8692e6f551d6ac316023778059d9bddea0f 7158 source/port/src/card_merge.h
-011671995a3f26ba63a906a7232691324ba3554f 69074 source/port/src/music_pack.cpp
-4f1891f783569fc279bd4a6f06327c200f3a2a56 354537 source/port/src/shenmue1.cpp
+869996ff6af7846c55173b080c58bc8b39fe9ca0 70732 source/port/src/music_pack.cpp
+e2e5e8875d712f1f73b9ea91e0a01cb07e0b220c 354713 source/port/src/shenmue1.cpp
 f6f5eaffcbec8837c16652197d67b3c59a79dd34 18788 source/port/src/shenmue1_half_hud.inc
 6596066b7383ad75ec723bceb7f4eb6e3a397964 327549 source/port/src/shenmue1_half_step.inc
 9b9136321aa5e080797990eb6d1606e7e376a54c 1085 source/port/src/shenmue1_hooked_parts.inc
@@ -1594,7 +1594,7 @@ e8304681f168ca24af6d91217017a1c4c0d13f4a 13534 tools/build.ps1
 cc03704f69328c2e2f121d3b41a554bc1aee0606 4705 tools/common.ps1
 6aac0d78b55ced65c3902d287a347d9352780f69 17611 tools/DiscCheck.cs
 a5b173da0fcc1aedcc2af59f79eb59946f91804e 627 tools/settings.ini
-276c496475b7003e11611dc40fb5f211fc11d63f 14839 tools/setup.ps1
-d1eb339648b1f3ca437e17a871d9c7803bf50f1f 14808 tools/start.cpp
-8463173485139268236b4fb469de3e44e3ca3e53 10863 tools/update.ps1
+c73f1498f09a6bb0f7ca4a18b61aa9ed1188090c 16326 tools/setup.ps1
+f7e5c87555887be216c9344d0cab75454f553c97 16655 tools/start.cpp
+303275c95b26d93be7e1ca0ab513cc7c584173e2 10872 tools/update.ps1
 fc93389703ce1504ae908ae39fa8dcb348504609 2449 tools/vulkan-1.def

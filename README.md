@@ -42,14 +42,14 @@ code. More about each step: [docs/BUILDING.md](docs/BUILDING.md).
   "Recomp Settings" has the original layout too.
 - On a keyboard: Enter is A, Backspace is B, Space is Start.
 - Options, then "Recomp Settings": widescreen, 60 pictures a second, resolution and more.
-- Tab opens the program's own menu. Alt+Enter switches full screen. F12 keeps a picture.
+- Alt+Enter switches full screen, Alt+F4 closes the game. F12 keeps a picture.
 - The game begins with an empty memory card, `game\data\card.bin`. To keep a save, copy that file while the
   game is closed.
 - If you own the soundtrack, it can play in place of the console's music. Put FLAC copies of the two albums
-  into a folder `soundtrack` beside this file, named exactly like this, because `music-map.ini` (which song
+  into a folder `audio` beside this file, named exactly like this, because `music-map.ini` (which song
   plays where) looks for these names:
-  - `soundtrack\TYCY-10034~5\disc1\Track 01.flac` and so on, and `disc2`: the Original Sound Track (2 discs)
-  - `soundtrack\POCX-1116\Track 01.flac` and so on: the Orchestra Version
+  - `audio\TYCY-10034~5\disc1\Track 01.flac` and so on, and `disc2`: the Original Sound Track (2 discs)
+  - `audio\POCX-1116\Track 01.flac` and so on: the Orchestra Version
 
 ## Updates
 

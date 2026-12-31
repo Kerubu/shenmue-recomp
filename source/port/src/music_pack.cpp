@@ -1162,6 +1162,30 @@ public:
 #endif
             }
         }
+        if (const char* data = std::getenv("DREAM_DATA_DIR")) {  // an album with every track right, for the first time: said once
+            const fs::path seen_file = fs::path(data) / "soundtracks-seen.txt";
+            std::string seen;
+            if (std::ifstream in(seen_file); in) seen.assign(std::istreambuf_iterator<char>(in), {});
+            for (int a = 0; a < static_cast<int>(std::size(kAlbums)); ++a) {
+                int listed = 0, right = 0;
+                for (int d = 1; d <= 2; ++d) {
+                    for (int n = 1; listed_seconds(a, d, n) >= 0; ++n) ++listed;
+                    if (const auto it = per_disc.find(a * 2 + d - 1); it != per_disc.end())
+                        for (const std::string& rel : it->second) right += static_cast<int>(usable.count(rel));
+                }
+                const std::string id = a == kOrchestra ? "POCX-1116" : "TYCY-10034~5";
+                if (right < listed || seen.find(id) != std::string::npos) continue;
+                const std::string text = std::string(kAlbums[a].title) + " - " + id +
+                                         " was detected in the audio folder!\nThe game will now utilise that soundtrack for both "
+                                         "Shenmue and Shenmue II.";
+                std::ofstream(seen_file, std::ios::app) << id << "\n";
+                std::fprintf(stderr, "music: message for the player: %s\n", text.c_str());
+#ifdef _WIN32
+                if (!std::getenv("DREAM_S1_NO_DIALOGS"))
+                    MessageBoxA(nullptr, text.c_str(), "Shenmue Recompiled", MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND);
+#endif
+            }
+        }
         {
             fs::path mapfile = fs::absolute(dir_, ec).parent_path() / "music-map.ini";
             if (const char* e = std::getenv("DREAM_MUSIC_MAP")) mapfile = e;
