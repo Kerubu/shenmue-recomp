@@ -14,7 +14,7 @@ ad24012141ab75fdc9ec5e3241c08548f5cc8d41 1080 licences/Vulkan headers.txt
 d038188c3ab2ee98eb98bff27bd76d08fe9ec043 2529 licences/WHO MADE WHAT.txt
 3cb34cfc72e87654683f2894299adf912d14b284 17337 LICENSE
 09e1e029ff1b4516046b402827c0bb7402535b75 1764 recomplauncher.json
-d68198df488636455d8ba6d19814117c7c2c3b6b 3053 RELEASE-NOTES.md
+4c20b55c2357827ff48b424acbb7a8f20dae97c9 3012 RELEASE-NOTES.md
 a0468a3d3fa1897a449e405ba3efc33a29213027 5322 source/dreamcomp/cmake/DreamcompFrontend.cmake
 dee4dbe607773876ec45f6d5c56443301f3b9484 6960 source/dreamcomp/cmake/DreamcompPort.cmake
 f7d9b812b7bc1e10639bd9459d125d7e14ebf0fe 3088 source/dreamcomp/CMakeLists.txt

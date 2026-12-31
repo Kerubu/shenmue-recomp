@@ -2,8 +2,6 @@
 
 **PRE-RELEASE PLAY TEST**
 
-An unofficial fan project, for Windows.
-
 ## Version compatibility
 
 | Version | State |
