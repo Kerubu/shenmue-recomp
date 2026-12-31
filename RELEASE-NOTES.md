@@ -4,6 +4,19 @@
 
 An unofficial fan project, for Windows.
 
+## Version compatibility
+
+| Version | State |
+|---|---|
+| PAL (Europe) | 🟡 |
+| NTSC-U (America) | 🔴 |
+| NTSC-J (Japan) | 🔴 |
+
+🟢 Playable to the end · 🟡 Playable to a certain point · 🔴 Unplayable
+
+PAL was played on disc 1 in parts, through the bus ride at its end, and at the start of disc 2. The rest
+of disc 2 and all of disc 3 are untested.
+
 ## What it offers compared to the original
 
 - **60 pictures a second.** Rules, timers and button presses still tick as on the Dreamcast, so nothing
@@ -22,19 +35,6 @@ An unofficial fan project, for Windows.
   the game.
 - **Updates itself.** When there is a newer release, the game says so at the start, loads its source
   and builds it from your own disc. Saves and settings stay, and the version before is kept.
-
-## Version compatibility
-
-| Version | State |
-|---|---|
-| PAL (Europe) | 🟡 |
-| NTSC-U (America) | 🔴 |
-| NTSC-J (Japan) | 🔴 |
-
-🟢 Playable to the end · 🟡 Playable to a certain point · 🔴 Unplayable
-
-PAL was played on disc 1 in parts, through the bus ride at its end, and at the start of disc 2. The rest
-of disc 2 and all of disc 3 are untested.
 
 ## Issues and unfinished parts
 
